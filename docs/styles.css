@@ -106,3 +106,16 @@ hr {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Conclusions: side-by-side finding cards */
+.finding-card {
+  background: var(--gu-gray-light);
+  border-top: 4px solid var(--gu-blue);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem 0.25rem;
+}
+.finding-card h3 {
+  margin-top: 0;
+  color: var(--gu-blue);
+  border-bottom: 0;
+}
