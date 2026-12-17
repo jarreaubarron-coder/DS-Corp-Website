@@ -90,5 +90,5 @@ The notebooks below are shown with their saved outputs; they are not re-run when
 Downloads: [combined results (CSV)](RNN/artifacts/dl_results_summary.csv) · [best hyperparameters (JSON)](RNN/artifacts/keras_tuner/best_hyperparameters.json) · [tuning trials (CSV)](RNN/artifacts/keras_tuner/tuning_trials.csv)
 
 ::: page-byline
-Author: Geoffrey J Barron
+Author: Geoffrey J Barron · Deep-learning models and notebooks by Nikhil Patla
 :::
