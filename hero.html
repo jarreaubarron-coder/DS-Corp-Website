@@ -6,6 +6,10 @@
   // Quarto injects this inside <main>; move it to a full-width band under the navbar.
   (function () {
     var hero = document.currentScript.previousElementSibling;
+    // Resolve the image from the site root so pages in subfolders (e.g. RNN/) also find it.
+    var offset = document.querySelector('meta[name="quarto:offset"]');
+    var img = hero && hero.querySelector("img");
+    if (img && offset) img.src = offset.content + "Images/DSC-Hero-Image.webp";
     var content = document.getElementById("quarto-content");
     if (hero && content && content.parentNode) {
       content.parentNode.insertBefore(hero, content);

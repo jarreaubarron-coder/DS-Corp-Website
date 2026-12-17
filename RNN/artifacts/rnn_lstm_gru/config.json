@@ -1,0 +1,28 @@
+{
+  "WINDOW": 40,
+  "HORIZON": 1,
+  "EPOCHS": 15,
+  "BATCH_SIZE": 32,
+  "LEARNING_RATE": 0.001,
+  "SEED": 42,
+  "HIDDEN_UNITS": 64,
+  "NUM_RECURRENT_LAYERS": 1,
+  "DROPOUT_RATE": 0.2,
+  "RECURRENT_DROPOUT": 0.1,
+  "L2_REGULARIZATION": 0.0001,
+  "EARLY_STOPPING_PATIENCE": 5,
+  "TARGET_TRANSFORM": "diff",
+  "WALK_FORWARD_SPLITS": 4,
+  "MIN_TRAIN_SIZE": 500,
+  "SAVE_ARTIFACTS": true,
+  "ARTIFACT_DIR": "artifacts/rnn_lstm_gru",
+  "STOCKS_PATH": "../Week_4/all_stocks_wide.csv",
+  "JOBS_PATH": "../Job_Openings/all_job_postings.csv",
+  "FEATURES": [
+    "MSFT",
+    "AI",
+    "NVDA",
+    "GOOGL"
+  ],
+  "TARGET": "Data Analysis"
+}

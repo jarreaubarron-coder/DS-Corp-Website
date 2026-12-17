@@ -1,3 +1,90 @@
 ---
 title: "Deep Learning Analysis"
+subtitle: "Recurrent neural networks for forecasting data-analysis job demand from AI-related stock prices"
+toc-depth: 3
 ---
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Plain-English summary
+
+**The question:** Can a neural network that "remembers" the last 40 days of AI-related stock prices predict tomorrow's interest in data-analysis jobs better than simple methods?
+
+**The answer:** Not really. The best recurrent model (a GRU) only *matched* the simplest possible forecast, "tomorrow looks like today." Deep learning learned the pattern well, but the series is so smooth day to day that there was little left for it to add.
+:::
+
+## Methods
+
+-   **Target:** Google Trends *Data Analysis* index (daily), forecast one day ahead.
+-   **Features:** lagged daily stock prices for MSFT, AI (C3.ai), NVDA and GOOGL.
+-   **Windows:** 40-day sliding input windows, 1-day forecast horizon.
+-   **Split:** chronological 70 / 15 / 15 (train / validation / test). `StandardScaler` fit on the training set only, so no test information leaks into training.
+-   **Target transform:** models predict the daily *change*, which is added back to the previous level so every metric is reported on the original index scale.
+-   **Architectures:** SimpleRNN, LSTM and GRU, trained with early stopping and model checkpoints.
+-   **Baselines:** naive persistence (tomorrow = today) and Ridge regression on the flattened window, plus a walk-forward check of both.
+-   **Tuning:** Keras Tuner random search over architecture, units, dropout, recurrent dropout, L2, number of layers and learning rate.
+
+## Results
+
+### Architecture comparison
+
+| Model | MAE | RMSE | R² | MAPE % |
+|----|---:|---:|---:|---:|
+| Naive (persistence) | 0.161 | **0.229** | **0.978** | 0.264 |
+| Ridge (flattened window) | 1.286 | 1.460 | 0.084 | 2.106 |
+| SimpleRNN | 0.289 | 0.366 | 0.942 | 0.473 |
+| LSTM | 0.168 | 0.232 | 0.977 | 0.277 |
+| GRU | **0.161** | 0.229 | 0.977 | **0.264** |
+
+: **Test-set accuracy, original index level.** Lower MAE, RMSE and MAPE is better; higher R² is better. Best value in each column in bold. {#tbl-dl-arch}
+
+![**Test-set forecasts and errors.** Top: actual index vs each model. Middle: MAE and RMSE by model. Bottom: GRU residuals, which stay centred on zero with no obvious drift.](RNN/artifacts/rnn_lstm_gru/test_comparison.png){#fig-dl-compare}
+
+### LSTM baseline and tuned model
+
+| Run | Model | MAE | RMSE | R² | MAPE % |
+|----|----|---:|---:|---:|---:|
+| LSTM baseline | LSTM | 0.186 | 0.255 | 0.972 | 0.306 |
+| Keras Tuner champion | Tuned GRU | 0.177 | 0.247 | 0.974 | 0.291 |
+| Reference | Naive (persistence) | 0.161 | 0.229 | 0.978 | 0.264 |
+
+: **Stand-alone LSTM baseline and the Keras Tuner champion,** compared with naive persistence on the same test split. {#tbl-dl-tuned}
+
+::: {layout-ncol="2"}
+![**LSTM baseline training curves.** Validation loss flattens after a few epochs; early stopping ends training at epoch 21.](RNN/artifacts/rnn_dajobs_lstm_baseline/training_curves.png){#fig-dl-lstm-curves}
+
+![**LSTM baseline test predictions** against the actual index.](RNN/artifacts/rnn_dajobs_lstm_baseline/test_predictions.png){#fig-dl-lstm-pred}
+:::
+
+![**Tuned model.** Left: learning curves. Right: test-set predictions, which track the actual series but lag turning points by about a day.](RNN/artifacts/keras_tuner/tuned_results.png){#fig-dl-tuned}
+
+**Best hyperparameters** (8 random-search trials, best validation MSE 0.1386): GRU, 1 recurrent layer, 16 hidden units, dropout 0.2, recurrent dropout 0.0, L2 = 0.0001, learning rate ≈ 0.0072.
+
+### Walk-forward baseline check
+
+| Fold | Train end | Test days | Naive MAE | Ridge MAE | Naive RMSE | Ridge RMSE |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 711 | 119 | 0.138 | 0.351 | 0.187 | 0.449 |
+| 2 | 922 | 119 | 0.133 | 0.297 | 0.199 | 0.373 |
+| 3 | 1133 | 119 | 0.150 | 0.314 | 0.224 | 0.410 |
+| 4 | 1344 | 41 | 0.209 | 0.221 | 0.258 | 0.280 |
+
+: **Walk-forward baselines.** Naive persistence beats Ridge in every fold, so the main test split is not a lucky window. {#tbl-dl-wf}
+
+## Key takeaways
+
+-   **Naive persistence is the bar to beat, and no deep-learning model cleared it.** It was strongest on the main test split and in every walk-forward fold.
+-   **GRU was the best recurrent architecture,** essentially tied with persistence; LSTM was close behind, and SimpleRNN was clearly weakest.
+-   **Tuning did not help on held-out data.** The tuned GRU scored slightly worse than the untuned GRU in the architecture comparison.
+-   **Earlier negative R² values were an evaluation artifact:** they came from scoring forecasts in scaled model space. All figures here are on the reconstructed original level.
+
+## Code and artifacts
+
+The notebooks below are shown with their saved outputs; they are not re-run when the site is built.
+
+| Notebook | What it does |
+|----|----|
+| [SimpleRNN vs LSTM vs GRU](RNN/RNN_LSTM_GRU.ipynb) | Fixed-architecture comparison, baselines, walk-forward check, residual diagnostics |
+| [LSTM baseline](RNN/RNN_DAjobs_stocks.ipynb) | Single LSTM with training curves and test predictions |
+| [Keras Tuner search](RNN/Keras_tuner.ipynb) | Random hyperparameter search and evaluation of the champion model |
+
+Downloads: [combined results (CSV)](RNN/artifacts/dl_results_summary.csv) · [best hyperparameters (JSON)](RNN/artifacts/keras_tuner/best_hyperparameters.json) · [tuning trials (CSV)](RNN/artifacts/keras_tuner/tuning_trials.csv)

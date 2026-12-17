@@ -1,0 +1,14 @@
+{
+  "window": 40,
+  "horizon": 1,
+  "target_transform": "diff",
+  "epochs": 30,
+  "batch_size": 32,
+  "features": [
+    "MSFT",
+    "AI",
+    "NVDA",
+    "GOOGL"
+  ],
+  "target": "Data Analysis"
+}

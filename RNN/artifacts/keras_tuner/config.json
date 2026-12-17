@@ -1,0 +1,21 @@
+{
+  "WINDOW": 40,
+  "HORIZON": 1,
+  "TARGET_TRANSFORM": "diff",
+  "MAX_TRIALS": 8,
+  "EXECUTIONS_PER_TRIAL": 1,
+  "TUNER_EPOCHS": 12,
+  "FINAL_EPOCHS": 30,
+  "BATCH_SIZE": 32,
+  "EARLY_STOPPING_PATIENCE": 4,
+  "STOCKS_PATH": "../Week_4/all_stocks_wide.csv",
+  "JOBS_PATH": "../Job_Openings/all_job_postings.csv",
+  "FEATURES": [
+    "MSFT",
+    "AI",
+    "NVDA",
+    "GOOGL"
+  ],
+  "TARGET": "Data Analysis",
+  "ARTIFACT_DIR": "artifacts/keras_tuner"
+}

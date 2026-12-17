@@ -1,0 +1,13 @@
+{
+  "target_transform": "diff",
+  "window": 40,
+  "horizon": 1,
+  "n_test_windows": 209,
+  "features": [
+    "MSFT",
+    "AI",
+    "NVDA",
+    "GOOGL"
+  ],
+  "target": "Data Analysis"
+}

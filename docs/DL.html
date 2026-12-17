@@ -150,8 +150,22 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#methods" id="toc-methods" class="nav-link active" data-scroll-target="#methods">Methods</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
+  <ul class="collapse">
+  <li><a href="#architecture-comparison" id="toc-architecture-comparison" class="nav-link" data-scroll-target="#architecture-comparison">Architecture comparison</a></li>
+  <li><a href="#lstm-baseline-and-tuned-model" id="toc-lstm-baseline-and-tuned-model" class="nav-link" data-scroll-target="#lstm-baseline-and-tuned-model">LSTM baseline and tuned model</a></li>
+  <li><a href="#walk-forward-baseline-check" id="toc-walk-forward-baseline-check" class="nav-link" data-scroll-target="#walk-forward-baseline-check">Walk-forward baseline check</a></li>
+  </ul></li>
+  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">Key takeaways</a></li>
+  <li><a href="#code-and-artifacts" id="toc-code-and-artifacts" class="nav-link" data-scroll-target="#code-and-artifacts">Code and artifacts</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -162,6 +176,10 @@ ul.task-list li input[type="checkbox"] {
   // Quarto injects this inside <main>; move it to a full-width band under the navbar.
   (function () {
     var hero = document.currentScript.previousElementSibling;
+    // Resolve the image from the site root so pages in subfolders (e.g. RNN/) also find it.
+    var offset = document.querySelector('meta[name="quarto:offset"]');
+    var img = hero && hero.querySelector("img");
+    if (img && offset) img.src = offset.content + "Images/DSC-Hero-Image.webp";
     var content = document.getElementById("quarto-content");
     if (hero && content && content.parentNode) {
       content.parentNode.insertBefore(hero, content);
@@ -172,6 +190,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Deep Learning Analysis</h1>
+<p class="subtitle lead">Recurrent neural networks for forecasting data-analysis job demand from AI-related stock prices</p>
 </div>
 
 
@@ -188,8 +207,305 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Plain-English summary
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The question:</strong> Can a neural network that “remembers” the last 40 days of AI-related stock prices predict tomorrow’s interest in data-analysis jobs better than simple methods?</p>
+<p><strong>The answer:</strong> Not really. The best recurrent model (a GRU) only <em>matched</em> the simplest possible forecast, “tomorrow looks like today.” Deep learning learned the pattern well, but the series is so smooth day to day that there was little left for it to add.</p>
+</div>
+</div>
+<section id="methods" class="level2">
+<h2 class="anchored" data-anchor-id="methods">Methods</h2>
+<ul>
+<li><strong>Target:</strong> Google Trends <em>Data Analysis</em> index (daily), forecast one day ahead.</li>
+<li><strong>Features:</strong> lagged daily stock prices for MSFT, AI (C3.ai), NVDA and GOOGL.</li>
+<li><strong>Windows:</strong> 40-day sliding input windows, 1-day forecast horizon.</li>
+<li><strong>Split:</strong> chronological 70 / 15 / 15 (train / validation / test). <code>StandardScaler</code> fit on the training set only, so no test information leaks into training.</li>
+<li><strong>Target transform:</strong> models predict the daily <em>change</em>, which is added back to the previous level so every metric is reported on the original index scale.</li>
+<li><strong>Architectures:</strong> SimpleRNN, LSTM and GRU, trained with early stopping and model checkpoints.</li>
+<li><strong>Baselines:</strong> naive persistence (tomorrow = today) and Ridge regression on the flattened window, plus a walk-forward check of both.</li>
+<li><strong>Tuning:</strong> Keras Tuner random search over architecture, units, dropout, recurrent dropout, L2, number of layers and learning rate.</li>
+</ul>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<section id="architecture-comparison" class="level3">
+<h3 class="anchored" data-anchor-id="architecture-comparison">Architecture comparison</h3>
+<div id="tbl-dl-arch" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dl-arch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: <strong>Test-set accuracy, original index level.</strong> Lower MAE, RMSE and MAPE is better; higher R² is better. Best value in each column in bold.
+</figcaption>
+<div aria-describedby="tbl-dl-arch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">R²</th>
+<th style="text-align: right;">MAPE %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naive (persistence)</td>
+<td style="text-align: right;">0.161</td>
+<td style="text-align: right;"><strong>0.229</strong></td>
+<td style="text-align: right;"><strong>0.978</strong></td>
+<td style="text-align: right;">0.264</td>
+</tr>
+<tr class="even">
+<td>Ridge (flattened window)</td>
+<td style="text-align: right;">1.286</td>
+<td style="text-align: right;">1.460</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">2.106</td>
+</tr>
+<tr class="odd">
+<td>SimpleRNN</td>
+<td style="text-align: right;">0.289</td>
+<td style="text-align: right;">0.366</td>
+<td style="text-align: right;">0.942</td>
+<td style="text-align: right;">0.473</td>
+</tr>
+<tr class="even">
+<td>LSTM</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.977</td>
+<td style="text-align: right;">0.277</td>
+</tr>
+<tr class="odd">
+<td>GRU</td>
+<td style="text-align: right;"><strong>0.161</strong></td>
+<td style="text-align: right;">0.229</td>
+<td style="text-align: right;">0.977</td>
+<td style="text-align: right;"><strong>0.264</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-dl-compare" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="RNN/artifacts/rnn_lstm_gru/test_comparison.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: <strong>Test-set forecasts and errors.</strong> Top: actual index vs each model. Middle: MAE and RMSE by model. Bottom: GRU residuals, which stay centred on zero with no obvious drift.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="lstm-baseline-and-tuned-model" class="level3">
+<h3 class="anchored" data-anchor-id="lstm-baseline-and-tuned-model">LSTM baseline and tuned model</h3>
+<div id="tbl-dl-tuned" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dl-tuned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: <strong>Stand-alone LSTM baseline and the Keras Tuner champion,</strong> compared with naive persistence on the same test split.
+</figcaption>
+<div aria-describedby="tbl-dl-tuned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Run</th>
+<th>Model</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">R²</th>
+<th style="text-align: right;">MAPE %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LSTM baseline</td>
+<td>LSTM</td>
+<td style="text-align: right;">0.186</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.972</td>
+<td style="text-align: right;">0.306</td>
+</tr>
+<tr class="even">
+<td>Keras Tuner champion</td>
+<td>Tuned GRU</td>
+<td style="text-align: right;">0.177</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.291</td>
+</tr>
+<tr class="odd">
+<td>Reference</td>
+<td>Naive (persistence)</td>
+<td style="text-align: right;">0.161</td>
+<td style="text-align: right;">0.229</td>
+<td style="text-align: right;">0.978</td>
+<td style="text-align: right;">0.264</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-dl-lstm-curves" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dl-lstm-curves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="RNN/artifacts/rnn_dajobs_lstm_baseline/training_curves.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dl-lstm-curves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: <strong>LSTM baseline training curves.</strong> Validation loss flattens after a few epochs; early stopping ends training at epoch 21.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-dl-lstm-pred" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dl-lstm-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="RNN/artifacts/rnn_dajobs_lstm_baseline/test_predictions.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dl-lstm-pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: <strong>LSTM baseline test predictions</strong> against the actual index.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="fig-dl-tuned" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dl-tuned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="RNN/artifacts/keras_tuner/tuned_results.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dl-tuned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: <strong>Tuned model.</strong> Left: learning curves. Right: test-set predictions, which track the actual series but lag turning points by about a day.
+</figcaption>
+</figure>
+</div>
+<p><strong>Best hyperparameters</strong> (8 random-search trials, best validation MSE 0.1386): GRU, 1 recurrent layer, 16 hidden units, dropout 0.2, recurrent dropout 0.0, L2 = 0.0001, learning rate ≈ 0.0072.</p>
+</section>
+<section id="walk-forward-baseline-check" class="level3">
+<h3 class="anchored" data-anchor-id="walk-forward-baseline-check">Walk-forward baseline check</h3>
+<div id="tbl-dl-wf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dl-wf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: <strong>Walk-forward baselines.</strong> Naive persistence beats Ridge in every fold, so the main test split is not a lucky window.
+</figcaption>
+<div aria-describedby="tbl-dl-wf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Fold</th>
+<th style="text-align: right;">Train end</th>
+<th style="text-align: right;">Test days</th>
+<th style="text-align: right;">Naive MAE</th>
+<th style="text-align: right;">Ridge MAE</th>
+<th style="text-align: right;">Naive RMSE</th>
+<th style="text-align: right;">Ridge RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">711</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">0.138</td>
+<td style="text-align: right;">0.351</td>
+<td style="text-align: right;">0.187</td>
+<td style="text-align: right;">0.449</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">922</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">0.133</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.373</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1133</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">0.314</td>
+<td style="text-align: right;">0.224</td>
+<td style="text-align: right;">0.410</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1344</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">0.209</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.258</td>
+<td style="text-align: right;">0.280</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="key-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="key-takeaways">Key takeaways</h2>
+<ul>
+<li><strong>Naive persistence is the bar to beat, and no deep-learning model cleared it.</strong> It was strongest on the main test split and in every walk-forward fold.</li>
+<li><strong>GRU was the best recurrent architecture,</strong> essentially tied with persistence; LSTM was close behind, and SimpleRNN was clearly weakest.</li>
+<li><strong>Tuning did not help on held-out data.</strong> The tuned GRU scored slightly worse than the untuned GRU in the architecture comparison.</li>
+<li><strong>Earlier negative R² values were an evaluation artifact:</strong> they came from scoring forecasts in scaled model space. All figures here are on the reconstructed original level.</li>
+</ul>
+</section>
+<section id="code-and-artifacts" class="level2">
+<h2 class="anchored" data-anchor-id="code-and-artifacts">Code and artifacts</h2>
+<p>The notebooks below are shown with their saved outputs; they are not re-run when the site is built.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Notebook</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="./RNN/RNN_LSTM_GRU.html">SimpleRNN vs LSTM vs GRU</a></td>
+<td>Fixed-architecture comparison, baselines, walk-forward check, residual diagnostics</td>
+</tr>
+<tr class="even">
+<td><a href="./RNN/RNN_DAjobs_stocks.html">LSTM baseline</a></td>
+<td>Single LSTM with training curves and test predictions</td>
+</tr>
+<tr class="odd">
+<td><a href="./RNN/Keras_tuner.html">Keras Tuner search</a></td>
+<td>Random hyperparameter search and evaluation of the champion model</td>
+</tr>
+</tbody>
+</table>
+<p>Downloads: <a href="RNN/artifacts/dl_results_summary.csv">combined results (CSV)</a> · <a href="RNN/artifacts/keras_tuner/best_hyperparameters.json">best hyperparameters (JSON)</a> · <a href="RNN/artifacts/keras_tuner/tuning_trials.csv">tuning trials (CSV)</a></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

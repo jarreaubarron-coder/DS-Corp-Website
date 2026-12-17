@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Notebook: SimpleRNN vs LSTM vs GRU Comparison – Georgetown Data Science Corps - Summer 2026</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-3818c2efd24adb76b0d0bec4af7d88ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-694ecc354c063225c6f768de4af4cd1c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-3818c2efd24adb76b0d0bec4af7d88ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Georgetown Data Science Corps - Summer 2026</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-menu" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Menu</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-menu">    
+        <li>
+    <a class="dropdown-item" href="../index.html">
+ <span class="dropdown-text">Introduction</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../ds.html">
+ <span class="dropdown-text">Data Sources</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../elasticity_dashboard_standalone.html">
+ <span class="dropdown-text">Data Visualization 1 - Cross Price Elasticity Dashboard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../Interactive Ridge Regression Forecast Simulator.html">
+ <span class="dropdown-text">Data Visualization 2 - Ridge Regression Forecast Simulator</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../skills_demand_dashboard.html">
+ <span class="dropdown-text">Data Visualization 3 - Job Skills Demand Dashboard</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../AI_Job_Openings_Time_Series_runs_faster.html">
+ <span class="dropdown-text">Stats for Nerds</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../DL.html">
+ <span class="dropdown-text">Deep Learning Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../MC.html">
+ <span class="dropdown-text">Model Comparison</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../Con.html">
+ <span class="dropdown-text">Conclusions</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#baselines-required-for-honest-evaluation" id="toc-baselines-required-for-honest-evaluation" class="nav-link active" data-scroll-target="#baselines-required-for-honest-evaluation">Baselines (required for honest evaluation)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<div class="site-hero">
+  <img src="Images/DSC-Hero-Image.webp" alt="Georgetown Data Science Corps, Summer 2026: Georgetown University's Healy Hall at sunset beside AI and data visualization graphics">
+</div>
+<script>
+  // Quarto injects this inside <main>; move it to a full-width band under the navbar.
+  (function () {
+    var hero = document.currentScript.previousElementSibling;
+    // Resolve the image from the site root so pages in subfolders (e.g. RNN/) also find it.
+    var offset = document.querySelector('meta[name="quarto:offset"]');
+    var img = hero && hero.querySelector("img");
+    if (img && offset) img.src = offset.content + "Images/DSC-Hero-Image.webp";
+    var content = document.getElementById("quarto-content");
+    if (hero && content && content.parentNode) {
+      content.parentNode.insertBefore(hero, content);
+    }
+  })();
+</script>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Notebook: SimpleRNN vs LSTM vs GRU Comparison</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="867e047f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:27.784597Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:27.784365Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:32.723030Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:32.722750Z&quot;}}" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Imports first</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras.callbacks <span class="im">import</span> EarlyStopping, ModelCheckpoint</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> mean_absolute_error, mean_squared_error, r2_score</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Ridge</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Configuration includes highest-impact fixes: baselines (naive + Ridge), target transform option (<code>level</code>/<code>diff</code>), walk-forward evaluation for baselines, artifact/checkpoint saving, and residual diagnostics.</p>
+<div id="0357a7c2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:32.727442Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:32.727264Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:32.731472Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:32.731206Z&quot;}}" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. STUDENT CONFIGURATION BLOCK</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Change parameters here as necessary.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>CONFIG <span class="op">=</span> {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"WINDOW"</span>: <span class="dv">40</span>,                   <span class="co"># Lookback window (days of stock data) - do not set this too high. Range is 10-50 days.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"HORIZON"</span>: <span class="dv">1</span>,                   <span class="co"># Forecast horizon (days ahead) - do not set this too high. Range is 1-5 days.</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"EPOCHS"</span>: <span class="dv">15</span>,                   <span class="co"># Number of training epochs. Keep an eye out for overfitting. Range is 10-50 epochs.</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"BATCH_SIZE"</span>: <span class="dv">32</span>,               <span class="co"># Mini-batch size</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"LEARNING_RATE"</span>: <span class="fl">0.001</span>,         <span class="co"># Optimizer learning rate. Can vary from 0.0001 to 0.01 depending on model performance.</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SEED"</span>: <span class="dv">42</span>,                     <span class="co"># Random seed for reproducibility.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"HIDDEN_UNITS"</span>: <span class="dv">64</span>,             <span class="co"># Width of the recurrent layer. Can vary between 32, 64, and 128 units. More units = more model capacity, but also more risk of overfitting.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"NUM_RECURRENT_LAYERS"</span>: <span class="dv">1</span>,      <span class="co"># 1 or 2 stacked recurrent layers</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DROPOUT_RATE"</span>: <span class="fl">0.2</span>,            <span class="co"># Standard dropout between layers. Can range from 0.0 to 0.5. Helps prevent overfitting.</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"RECURRENT_DROPOUT"</span>: <span class="fl">0.1</span>,       <span class="co"># Dropout on recurrent states. Can range from 0.0 to 0.5. Helps prevent overfitting.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"L2_REGULARIZATION"</span>: <span class="fl">1e-4</span>,      <span class="co"># Weight penalty. Can be 0.0001, 0.001, or 0.01, 0.1, or 0 depending on model performance.</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"EARLY_STOPPING_PATIENCE"</span>: <span class="dv">5</span>,   <span class="co"># Number of epochs to wait for improvement before stopping</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># High-impact evaluation/fix options</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TARGET_TRANSFORM"</span>: <span class="st">"diff"</span>,     <span class="co"># "level" or "diff" (diff predicts change; reconstructed to level for metrics)</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"WALK_FORWARD_SPLITS"</span>: <span class="dv">4</span>,       <span class="co"># Expanding-window walk-forward splits for baseline evaluation</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"MIN_TRAIN_SIZE"</span>: <span class="dv">500</span>,          <span class="co"># Minimum train rows for walk-forward baseline evaluation</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SAVE_ARTIFACTS"</span>: <span class="va">True</span>,         <span class="co"># Save metrics/predictions/config/checkpoints</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ARTIFACT_DIR"</span>: <span class="st">"artifacts/rnn_lstm_gru"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Paths to files</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">#=============================</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># UPDATE WITH YOUR LOCAL PATHS</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">#=============================</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"STOCKS_PATH"</span>: <span class="st">"../Week_4/all_stocks_wide.csv"</span>,</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"JOBS_PATH"</span>: <span class="st">"../Job_Openings/all_job_postings.csv"</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Feature &amp; Target column names. Remember to only set one target column for regression tasks.</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="co">#=============================</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># UPDATE WITH YOUR COLUMN NAMES</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="co">#=============================</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"FEATURES"</span>: [<span class="st">"MSFT"</span>, <span class="st">"AI"</span>, <span class="st">"NVDA"</span>, <span class="st">"GOOGL"</span>],</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"TARGET"</span>: <span class="st">"Data Analysis"</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Set environment seed for reproducibility</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>keras.utils.set_random_seed(CONFIG[<span class="st">"SEED"</span>])</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>np.random.seed(CONFIG[<span class="st">"SEED"</span>])</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>ARTIFACT_DIR <span class="op">=</span> Path(CONFIG[<span class="st">"ARTIFACT_DIR"</span>])</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="co"># If running from repo root, keep artifacts under RNN/</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> ARTIFACT_DIR.is_absolute() <span class="kw">and</span> <span class="kw">not</span> Path.cwd().name <span class="op">==</span> <span class="st">"RNN"</span> <span class="kw">and</span> (Path.cwd() <span class="op">/</span> <span class="st">"RNN"</span>).exists():</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    ARTIFACT_DIR <span class="op">=</span> Path(<span class="st">"RNN"</span>) <span class="op">/</span> ARTIFACT_DIR</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    ARTIFACT_DIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    (ARTIFACT_DIR <span class="op">/</span> <span class="st">"config.json"</span>).write_text(json.dumps(CONFIG, indent<span class="op">=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Load/align data, optionally transform target (<code>diff</code>), split chronologically, scale using train statistics only, and build windows. Includes helpers to reconstruct level predictions and compute baseline models on the same evaluation windows.</p>
+<div id="4a24bac1" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:32.732652Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:32.732576Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:32.763091Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:32.762837Z&quot;}}" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. DATA LOAD, ALIGNMENT, &amp; SPLIT</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># UPDATE THE PATHS IN CONFIG ABOVE TO POINT TO YOUR LOCAL FILES</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Note: You may need to change column names to match your dataset.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _resolve_path(path_str):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> Path(path_str)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> p.exists():</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> p</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># try relative to repo root when notebook is run from RNN/</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    candidates <span class="op">=</span> [Path.cwd() <span class="op">/</span> path_str, Path.cwd().parent <span class="op">/</span> path_str.lstrip(<span class="st">"../"</span>), Path(<span class="st">"/Users/nikhilpatla/Documents/DSAN/MDI"</span>) <span class="op">/</span> path_str.lstrip(<span class="st">"../"</span>)]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c <span class="kw">in</span> candidates:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> c.exists():</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> c</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>df_stocks <span class="op">=</span> pd.read_csv(_resolve_path(CONFIG[<span class="st">"STOCKS_PATH"</span>]))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>df_stocks[<span class="st">'Date'</span>] <span class="op">=</span> pd.to_datetime(df_stocks[<span class="st">'Date'</span>])</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>df_jobs <span class="op">=</span> pd.read_csv(_resolve_path(CONFIG[<span class="st">"JOBS_PATH"</span>]))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>df_jobs[<span class="st">'Date'</span>] <span class="op">=</span> pd.to_datetime(df_jobs[<span class="st">'Date'</span>])</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Align datasets</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>df_merged <span class="op">=</span> pd.merge(df_stocks, df_jobs, on<span class="op">=</span><span class="st">'Date'</span>, how<span class="op">=</span><span class="st">'inner'</span>).sort_values(<span class="st">'Date'</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Target transform (high-impact fix): diff reduces level-trend leakage/nonstationarity.</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>target_col <span class="op">=</span> CONFIG[<span class="st">"TARGET"</span>]</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> CONFIG[<span class="st">"TARGET_TRANSFORM"</span>] <span class="op">==</span> <span class="st">"diff"</span>:</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    df_merged[<span class="st">"target_model"</span>] <span class="op">=</span> df_merged[target_col].diff()</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    df_merged[<span class="st">"target_level"</span>] <span class="op">=</span> df_merged[target_col]</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    df_model <span class="op">=</span> df_merged.dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> CONFIG[<span class="st">"TARGET_TRANSFORM"</span>] <span class="op">==</span> <span class="st">"level"</span>:</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    df_merged[<span class="st">"target_model"</span>] <span class="op">=</span> df_merged[target_col]</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    df_merged[<span class="st">"target_level"</span>] <span class="op">=</span> df_merged[target_col]</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>    df_model <span class="op">=</span> df_merged.dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"CONFIG['TARGET_TRANSFORM'] must be 'level' or 'diff'"</span>)</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Chronological split</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="bu">len</span>(df_model)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>n_train <span class="op">=</span> <span class="bu">int</span>(<span class="fl">0.70</span> <span class="op">*</span> N)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>n_val   <span class="op">=</span> <span class="bu">int</span>(<span class="fl">0.15</span> <span class="op">*</span> N)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>train_raw <span class="op">=</span> df_model.iloc[:n_train].copy()</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>val_raw   <span class="op">=</span> df_model.iloc[n_train <span class="op">-</span> CONFIG[<span class="st">"WINDOW"</span>] : n_train <span class="op">+</span> n_val].copy()</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>test_raw  <span class="op">=</span> df_model.iloc[n_train <span class="op">+</span> n_val <span class="op">-</span> CONFIG[<span class="st">"WINDOW"</span>] :].copy()</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. ROBUST PREPROCESSING (STRICT SCALING)</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>scaler_X <span class="op">=</span> StandardScaler()</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>scaler_y <span class="op">=</span> StandardScaler()</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co"># Transform Features</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>X_train_scaled <span class="op">=</span> scaler_X.fit_transform(train_raw[CONFIG[<span class="st">"FEATURES"</span>]].values)</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>X_val_scaled   <span class="op">=</span> scaler_X.transform(val_raw[CONFIG[<span class="st">"FEATURES"</span>]].values)</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>X_test_scaled  <span class="op">=</span> scaler_X.transform(test_raw[CONFIG[<span class="st">"FEATURES"</span>]].values)</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="co"># Transform Target (model target)</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>y_train_scaled <span class="op">=</span> scaler_y.fit_transform(train_raw[[<span class="st">"target_model"</span>]].values)</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>y_val_scaled   <span class="op">=</span> scaler_y.transform(val_raw[[<span class="st">"target_model"</span>]].values)</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>y_test_scaled  <span class="op">=</span> scaler_y.transform(test_raw[[<span class="st">"target_model"</span>]].values)</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep levels for baseline reconstruction/evaluation</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>level_train <span class="op">=</span> train_raw[<span class="st">"target_level"</span>].values</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>level_val   <span class="op">=</span> val_raw[<span class="st">"target_level"</span>].values</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>level_test  <span class="op">=</span> test_raw[<span class="st">"target_level"</span>].values</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Window Generator</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_multivariate_windows(features_arr, target_arr, level_arr, window, horizon):</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    X, y, y_level, prev_level <span class="op">=</span> [], [], [], []</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(features_arr) <span class="op">-</span> window <span class="op">-</span> horizon <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>        target_idx <span class="op">=</span> i <span class="op">+</span> window <span class="op">+</span> horizon <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>        X.append(features_arr[i : i <span class="op">+</span> window])</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>        y.append(target_arr[target_idx])</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>        y_level.append(level_arr[target_idx])</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>        prev_level.append(level_arr[target_idx <span class="op">-</span> horizon])  <span class="co"># last known level at forecast origin</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(X), np.array(y), np.array(y_level), np.array(prev_level)</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>X_train, y_train, y_train_level, prev_level_train <span class="op">=</span> make_multivariate_windows(</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>    X_train_scaled, y_train_scaled, level_train, CONFIG[<span class="st">"WINDOW"</span>], CONFIG[<span class="st">"HORIZON"</span>]</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>X_val, y_val, y_val_level, prev_level_val <span class="op">=</span> make_multivariate_windows(</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    X_val_scaled, y_val_scaled, level_val, CONFIG[<span class="st">"WINDOW"</span>], CONFIG[<span class="st">"HORIZON"</span>]</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>X_test, y_test, y_test_level, prev_level_test <span class="op">=</span> make_multivariate_windows(</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>    X_test_scaled, y_test_scaled, level_test, CONFIG[<span class="st">"WINDOW"</span>], CONFIG[<span class="st">"HORIZON"</span>]</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> to_level(pred_model_values, prev_levels):</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Convert model-space prediction to original job-openings level."""</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>    pred_model_values <span class="op">=</span> np.asarray(pred_model_values).flatten()</span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>    prev_levels <span class="op">=</span> np.asarray(prev_levels).flatten()</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> CONFIG[<span class="st">"TARGET_TRANSFORM"</span>] <span class="op">==</span> <span class="st">"diff"</span>:</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> prev_levels <span class="op">+</span> pred_model_values</span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pred_model_values</span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate_level_predictions(y_true_level, y_pred_level, name):</span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>    y_true_level <span class="op">=</span> np.asarray(y_true_level).flatten()</span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>    y_pred_level <span class="op">=</span> np.asarray(y_pred_level).flatten()</span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>    mae <span class="op">=</span> mean_absolute_error(y_true_level, y_pred_level)</span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>    rmse <span class="op">=</span> np.sqrt(mean_squared_error(y_true_level, y_pred_level))</span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>    r2 <span class="op">=</span> r2_score(y_true_level, y_pred_level)</span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>    mape <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> np.mean(np.<span class="bu">abs</span>((y_true_level <span class="op">-</span> y_pred_level) <span class="op">/</span> np.clip(np.<span class="bu">abs</span>(y_true_level), <span class="fl">1e-8</span>, <span class="va">None</span>)))</span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"Model"</span>: name, <span class="st">"MAE"</span>: mae, <span class="st">"RMSE"</span>: rmse, <span class="st">"R2"</span>: r2, <span class="st">"MAPE%"</span>: mape}</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Rows after merge/transform: </span><span class="sc">{</span><span class="bu">len</span>(df_model)<span class="sc">}</span><span class="ss"> (transform=</span><span class="sc">{</span>CONFIG[<span class="st">'TARGET_TRANSFORM'</span>]<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Train/Val/Test raw rows: </span><span class="sc">{</span><span class="bu">len</span>(train_raw)<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(val_raw)<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span><span class="bu">len</span>(test_raw)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"X_train: </span><span class="sc">{</span>X_train<span class="sc">.</span>shape<span class="sc">}</span><span class="ss"> y_train: </span><span class="sc">{</span>y_train<span class="sc">.</span>shape<span class="sc">}</span><span class="ss"> X_test: </span><span class="sc">{</span>X_test<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows after merge/transform: 1386 (transform=diff)
+Train/Val/Test raw rows: 970/247/249
+X_train: (930, 40, 4) y_train: (930, 1) X_test: (209, 40, 4)</code></pre>
+</div>
+</div>
+<section id="baselines-required-for-honest-evaluation" class="level3">
+<h3 class="anchored" data-anchor-id="baselines-required-for-honest-evaluation">Baselines (required for honest evaluation)</h3>
+<p>Naive persistence predicts the last known level. Ridge uses the same windowed inputs as the DL models (flattened) and provides a simple non-DL baseline.</p>
+<div id="445f5ce8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:32.764688Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:32.764606Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:32.934660Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:32.934086Z&quot;}}" data-execution_count="4">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. BASELINES (NAIVE + RIDGE)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Naive persistence: next level = last observed level at forecast origin.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>naive_pred_level <span class="op">=</span> prev_level_test.copy()</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Ridge baseline on same scaled windows (flattened), trained to predict scaled target_model.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>ridge <span class="op">=</span> Ridge(alpha<span class="op">=</span><span class="fl">1.0</span>, random_state<span class="op">=</span>CONFIG[<span class="st">"SEED"</span>])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>ridge.fit(X_train.reshape(<span class="bu">len</span>(X_train), <span class="op">-</span><span class="dv">1</span>), y_train.flatten())</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>ridge_pred_scaled <span class="op">=</span> ridge.predict(X_test.reshape(<span class="bu">len</span>(X_test), <span class="op">-</span><span class="dv">1</span>)).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>ridge_pred_model <span class="op">=</span> scaler_y.inverse_transform(ridge_pred_scaled).flatten()</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>ridge_pred_level <span class="op">=</span> to_level(ridge_pred_model, prev_level_test)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>baseline_rows <span class="op">=</span> [</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    evaluate_level_predictions(y_test_level, naive_pred_level, <span class="st">"Naive (persistence)"</span>),</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    evaluate_level_predictions(y_test_level, ridge_pred_level, <span class="st">"Ridge (flattened window)"</span>),</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Walk-forward baseline evaluation (expanding window) for robustness.</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> walk_forward_baseline_mae(df, feature_cols, target_level_col, window, horizon, min_train_size, splits):</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    max_start <span class="op">=</span> min_train_size</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    max_end <span class="op">=</span> <span class="bu">len</span>(df) <span class="op">-</span> window <span class="op">-</span> horizon <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> max_end <span class="op">&lt;=</span> max_start <span class="kw">or</span> splits <span class="op">&lt;</span> <span class="dv">1</span>:</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pd.DataFrame()</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    cut_points <span class="op">=</span> np.linspace(max_start, max_end, splits <span class="op">+</span> <span class="dv">1</span>, dtype<span class="op">=</span><span class="bu">int</span>)[<span class="dv">1</span>:]</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> fold, cut <span class="kw">in</span> <span class="bu">enumerate</span>(cut_points, start<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        tr <span class="op">=</span> df.iloc[:cut].copy()</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        te_end <span class="op">=</span> <span class="bu">min</span>(<span class="bu">len</span>(df), cut <span class="op">+</span> <span class="dv">120</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        te <span class="op">=</span> df.iloc[<span class="bu">max</span>(<span class="dv">0</span>, cut <span class="op">-</span> window):te_end].copy()</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(tr) <span class="op">&lt;</span> min_train_size <span class="kw">or</span> <span class="bu">len</span>(te) <span class="op">&lt;</span> (window <span class="op">+</span> horizon <span class="op">+</span> <span class="dv">5</span>):</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> CONFIG[<span class="st">"TARGET_TRANSFORM"</span>] <span class="op">==</span> <span class="st">"diff"</span>:</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>            tr_m <span class="op">=</span> tr.copy()</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>            tr_m[<span class="st">"target_model"</span>] <span class="op">=</span> tr_m[target_level_col].diff()</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>            tr_m <span class="op">=</span> tr_m.dropna().copy()</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>            te_m <span class="op">=</span> te.copy()</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>            te_m[<span class="st">"target_model"</span>] <span class="op">=</span> te_m[target_level_col].diff()</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>            te_m <span class="op">=</span> te_m.dropna().copy()</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>            tr_m <span class="op">=</span> tr.copy()<span class="op">;</span> tr_m[<span class="st">"target_model"</span>] <span class="op">=</span> tr_m[target_level_col]</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>            te_m <span class="op">=</span> te.copy()<span class="op">;</span> te_m[<span class="st">"target_model"</span>] <span class="op">=</span> te_m[target_level_col]</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(tr_m) <span class="op">&lt;=</span> window <span class="op">+</span> horizon <span class="kw">or</span> <span class="bu">len</span>(te_m) <span class="op">&lt;=</span> window <span class="op">+</span> horizon:</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        sx, sy <span class="op">=</span> StandardScaler(), StandardScaler()</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>        Xtr_s <span class="op">=</span> sx.fit_transform(tr_m[feature_cols].values)</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>        ytr_s <span class="op">=</span> sy.fit_transform(tr_m[[<span class="st">"target_model"</span>]].values)</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>        Xte_s <span class="op">=</span> sx.transform(te_m[feature_cols].values)</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>        yte_s <span class="op">=</span> sy.transform(te_m[[<span class="st">"target_model"</span>]].values)</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>        Xw, yw, yl, pl <span class="op">=</span> make_multivariate_windows(Xtr_s, ytr_s, tr_m[target_level_col].values, window, horizon)</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>        Xtw, ytw, ytl, ptl <span class="op">=</span> make_multivariate_windows(Xte_s, yte_s, te_m[target_level_col].values, window, horizon)</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(Xw) <span class="op">&lt;</span> <span class="dv">10</span> <span class="kw">or</span> <span class="bu">len</span>(Xtw) <span class="op">&lt;</span> <span class="dv">5</span>:</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>        naive <span class="op">=</span> ptl.copy()</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> Ridge(alpha<span class="op">=</span><span class="fl">1.0</span>, random_state<span class="op">=</span>CONFIG[<span class="st">"SEED"</span>])</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>        model.fit(Xw.reshape(<span class="bu">len</span>(Xw), <span class="op">-</span><span class="dv">1</span>), yw.flatten())</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>        pred_s <span class="op">=</span> model.predict(Xtw.reshape(<span class="bu">len</span>(Xtw), <span class="op">-</span><span class="dv">1</span>)).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>        pred <span class="op">=</span> to_level(sy.inverse_transform(pred_s).flatten(), ptl)</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>        rows.append({</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>            <span class="st">"fold"</span>: fold,</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>            <span class="st">"train_end_idx"</span>: <span class="bu">int</span>(cut),</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>            <span class="st">"n_test"</span>: <span class="bu">int</span>(<span class="bu">len</span>(ytl)),</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>            <span class="st">"naive_MAE"</span>: mean_absolute_error(ytl, naive),</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ridge_MAE"</span>: mean_absolute_error(ytl, pred),</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>            <span class="st">"naive_RMSE"</span>: <span class="bu">float</span>(np.sqrt(mean_squared_error(ytl, naive))),</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ridge_RMSE"</span>: <span class="bu">float</span>(np.sqrt(mean_squared_error(ytl, pred))),</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(rows)</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>wf_df <span class="op">=</span> walk_forward_baseline_mae(</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>    df_model, CONFIG[<span class="st">"FEATURES"</span>], <span class="st">"target_level"</span>, CONFIG[<span class="st">"WINDOW"</span>], CONFIG[<span class="st">"HORIZON"</span>],</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>    CONFIG[<span class="st">"MIN_TRAIN_SIZE"</span>], CONFIG[<span class="st">"WALK_FORWARD_SPLITS"</span>]</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Baseline test metrics (level):"</span>)</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame(baseline_rows).to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> wf_df.empty:</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Walk-forward baseline MAE/RMSE (level):"</span>)</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(wf_df.to_string(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>        wf_df.to_csv(ARTIFACT_DIR <span class="op">/</span> <span class="st">"walk_forward_baseline_metrics.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Walk-forward baseline: not enough data for configured splits (skipped)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Baseline test metrics (level):
+                   Model      MAE     RMSE       R2    MAPE%
+     Naive (persistence) 0.160813 0.228522 0.977550 0.264447
+Ridge (flattened window) 1.285851 1.459754 0.083947 2.106029
+
+Walk-forward baseline MAE/RMSE (level):
+ fold  train_end_idx  n_test  naive_MAE  ridge_MAE  naive_RMSE  ridge_RMSE
+    1            711     119   0.137563   0.351064    0.186604    0.449439
+    2            922     119   0.132857   0.297331    0.199130    0.373069
+    3           1133     119   0.149580   0.314360    0.224275    0.409901
+    4           1344      41   0.209024   0.220648    0.258386    0.280234</code></pre>
+</div>
+</div>
+<p>The model builder below constructs SimpleRNN/LSTM/GRU models. Evaluation is reported on reconstructed original job-opening levels; checkpoints and per-model artifacts are saved when enabled.</p>
+<div id="8a2d95d9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:32.937370Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:32.937117Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:32.943316Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:32.942836Z&quot;}}" data-execution_count="5">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. DYNAMIC MODEL BUILDER</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> build_recurrent_model(model_type, window, num_features, config):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">    Constructs an RNN model supporting regularization, dropout,</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">    and variable stack depth.</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> keras.Sequential()</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    model.add(layers.Input(shape<span class="op">=</span>(window, num_features)))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Define L2 Regularizer if active</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    reg <span class="op">=</span> keras.regularizers.l2(config[<span class="st">"L2_REGULARIZATION"</span>]) <span class="cf">if</span> config[<span class="st">"L2_REGULARIZATION"</span>] <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Recurrent Layers (Handling Stacked Layers)</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(config[<span class="st">"NUM_RECURRENT_LAYERS"</span>]):</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="co"># If stacking recurrent layers, intermediate layers MUST return sequences</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        return_seq <span class="op">=</span> <span class="va">True</span> <span class="cf">if</span> (i <span class="op">&lt;</span> config[<span class="st">"NUM_RECURRENT_LAYERS"</span>] <span class="op">-</span> <span class="dv">1</span>) <span class="cf">else</span> <span class="va">False</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Configure the layer keyword arguments</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        layer_kwargs <span class="op">=</span> {</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">"units"</span>: config[<span class="st">"HIDDEN_UNITS"</span>],</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">"activation"</span>: <span class="st">"tanh"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">"return_sequences"</span>: return_seq,</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dropout"</span>: config[<span class="st">"DROPOUT_RATE"</span>],</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>            <span class="st">"recurrent_dropout"</span>: config[<span class="st">"RECURRENT_DROPOUT"</span>],</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>            <span class="st">"kernel_regularizer"</span>: reg</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> model_type.upper() <span class="op">==</span> <span class="st">"SIMPLERNN"</span>:</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>            model.add(layers.SimpleRNN(<span class="op">**</span>layer_kwargs))</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> model_type.upper() <span class="op">==</span> <span class="st">"LSTM"</span>:</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>            model.add(layers.LSTM(<span class="op">**</span>layer_kwargs))</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> model_type.upper() <span class="op">==</span> <span class="st">"GRU"</span>:</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>            model.add(layers.GRU(<span class="op">**</span>layer_kwargs))</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Unknown model_type: </span><span class="sc">{</span>model_type<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Dense Regularization Block</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    model.add(layers.Dense(<span class="dv">32</span>, activation<span class="op">=</span><span class="st">"relu"</span>))</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> config[<span class="st">"DROPOUT_RATE"</span>] <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>        model.add(layers.Dropout(config[<span class="st">"DROPOUT_RATE"</span>]))</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Output layer (single continuous prediction)</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    model.add(layers.Dense(<span class="dv">1</span>))</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>    optimizer <span class="op">=</span> keras.optimizers.Adam(learning_rate<span class="op">=</span>config[<span class="st">"LEARNING_RATE"</span>])</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    model.<span class="bu">compile</span>(optimizer<span class="op">=</span>optimizer, loss<span class="op">=</span><span class="st">"mse"</span>, metrics<span class="op">=</span>[<span class="st">"mae"</span>])</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Train/evaluate DL models on the same split, compare against baselines, and save checkpoints/artifacts.</p>
+<div id="60a46c7f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:32.945684Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:32.945468Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:41.729772Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:41.729481Z&quot;}}" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 6. MULTI-MODEL COMPARISON PIPELINE</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>architectures <span class="op">=</span> [<span class="st">"SimpleRNN"</span>, <span class="st">"LSTM"</span>, <span class="st">"GRU"</span>]</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> {}</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>predictions <span class="op">=</span> {}</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>histories <span class="op">=</span> {}</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> arch <span class="kw">in</span> architectures:</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">--- Training </span><span class="sc">{</span>arch<span class="sc">}</span><span class="ss"> Model ---"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> build_recurrent_model(</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        model_type<span class="op">=</span>arch,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        window<span class="op">=</span>CONFIG[<span class="st">"WINDOW"</span>],</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        num_features<span class="op">=</span><span class="bu">len</span>(CONFIG[<span class="st">"FEATURES"</span>]),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        config<span class="op">=</span>CONFIG</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    callbacks <span class="op">=</span> [</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        EarlyStopping(</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>            monitor<span class="op">=</span><span class="st">'val_loss'</span>,</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>            patience<span class="op">=</span>CONFIG[<span class="st">"EARLY_STOPPING_PATIENCE"</span>],</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>            restore_best_weights<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>            verbose<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    ckpt_path <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>        ckpt_path <span class="op">=</span> ARTIFACT_DIR <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>arch<span class="sc">.</span>lower()<span class="sc">}</span><span class="ss">_best.keras"</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>        callbacks.append(ModelCheckpoint(</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>            filepath<span class="op">=</span><span class="bu">str</span>(ckpt_path),</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>            monitor<span class="op">=</span><span class="st">'val_loss'</span>,</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>            save_best_only<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>            save_weights_only<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>            verbose<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>        ))</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    history <span class="op">=</span> model.fit(</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>        X_train, y_train,</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>        validation_data<span class="op">=</span>(X_val, y_val),</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>        epochs<span class="op">=</span>CONFIG[<span class="st">"EPOCHS"</span>],</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span>CONFIG[<span class="st">"BATCH_SIZE"</span>],</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>        callbacks<span class="op">=</span>callbacks,</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>        verbose<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Predict and inverse scale to model-space, then reconstruct original level.</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>    y_pred_scaled <span class="op">=</span> model.predict(X_test, verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>    y_pred_model <span class="op">=</span> scaler_y.inverse_transform(y_pred_scaled).flatten()</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>    y_true_model <span class="op">=</span> scaler_y.inverse_transform(y_test).flatten()</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>    y_pred_level <span class="op">=</span> to_level(y_pred_model, prev_level_test)</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>    y_true_level <span class="op">=</span> y_test_level.flatten()</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>    predictions[arch] <span class="op">=</span> y_pred_level</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>    histories[arch] <span class="op">=</span> history.history</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> evaluate_level_predictions(y_true_level, y_pred_level, arch)</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>    row[<span class="st">"history"</span>] <span class="op">=</span> history.history</span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>    results[arch] <span class="op">=</span> row</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Save per-model predictions and history</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>        pred_df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Date"</span>: df_model[<span class="st">'Date'</span>].iloc[<span class="op">-</span><span class="bu">len</span>(y_true_level):].values,</span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y_true_level"</span>: y_true_level,</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y_pred_level"</span>: y_pred_level,</span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y_pred_model_space"</span>: y_pred_model,</span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y_true_model_space"</span>: y_true_model,</span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>            <span class="st">"naive_pred_level"</span>: naive_pred_level,</span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>            <span class="st">"prev_level"</span>: prev_level_test.flatten(),</span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>        })</span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>        pred_df.to_csv(ARTIFACT_DIR <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>arch<span class="sc">.</span>lower()<span class="sc">}</span><span class="ss">_test_predictions.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame(history.history).to_csv(ARTIFACT_DIR <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>arch<span class="sc">.</span>lower()<span class="sc">}</span><span class="ss">_history.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Final model save (best weights already restored by EarlyStopping)</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>        model.save(ARTIFACT_DIR <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>arch<span class="sc">.</span>lower()<span class="sc">}</span><span class="ss">_final.keras"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<div class="ansi-escaped-output">
+<pre>--- Training SimpleRNN Model ---
+
+Epoch 1/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">15s</span> 534ms/step - loss: 1.9620 - mae: 1.0885
+
+<span class="ansi-bold">25/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 1.2324 - mae: 0.8196   
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">1s</span> 7ms/step - loss: 1.2026 - mae: 0.7992 - val_loss: 0.2432 - val_mae: 0.3878
+
+Epoch 2/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.6043 - mae: 0.5559
+
+<span class="ansi-bold">27/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.7030 - mae: 0.5823 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.7276 - mae: 0.5854 - val_loss: 0.1503 - val_mae: 0.2673
+
+Epoch 3/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.4154 - mae: 0.4396
+
+<span class="ansi-bold">26/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6429 - mae: 0.5469 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6706 - mae: 0.5531 - val_loss: 0.1408 - val_mae: 0.2566
+
+Epoch 4/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 11ms/step - loss: 0.6940 - mae: 0.4932
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6954 - mae: 0.5598 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.7174 - mae: 0.5631 - val_loss: 0.1402 - val_mae: 0.2545
+
+Epoch 5/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.4878 - mae: 0.4697
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6221 - mae: 0.5387 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6608 - mae: 0.5455 - val_loss: 0.1392 - val_mae: 0.2541
+
+Epoch 6/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.7055 - mae: 0.5617
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6758 - mae: 0.5444 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.7074 - mae: 0.5494 - val_loss: 0.1442 - val_mae: 0.2566
+
+Epoch 7/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.4345 - mae: 0.3903
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6203 - mae: 0.5165 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6590 - mae: 0.5269 - val_loss: 0.1546 - val_mae: 0.2702
+
+Epoch 8/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 11ms/step - loss: 0.4486 - mae: 0.4094
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6338 - mae: 0.5201 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6646 - mae: 0.5267 - val_loss: 0.1474 - val_mae: 0.2641
+
+Epoch 9/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 11ms/step - loss: 0.5212 - mae: 0.5260
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6066 - mae: 0.5230 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6457 - mae: 0.5291 - val_loss: 0.1405 - val_mae: 0.2617
+
+Epoch 10/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 10ms/step - loss: 0.5149 - mae: 0.5079
+
+<span class="ansi-bold">23/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━</span> <span class="ansi-bold">0s</span> 2ms/step - loss: 0.6241 - mae: 0.5331 
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 3ms/step - loss: 0.6478 - mae: 0.5354 - val_loss: 0.1397 - val_mae: 0.2575
+
+Epoch 10: early stopping
+
+Restoring model weights from the end of the best epoch: 5.
+
+
+
+--- Training LSTM Model ---
+
+Epoch 1/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">16s</span> 572ms/step - loss: 0.5638 - mae: 0.5514
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6873 - mae: 0.5729   
+
+<span class="ansi-bold">22/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.7100 - mae: 0.5708
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">1s</span> 9ms/step - loss: 0.7299 - mae: 0.5705 - val_loss: 0.1698 - val_mae: 0.3031
+
+Epoch 2/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.5777 - mae: 0.4754
+
+<span class="ansi-bold">12/30</span> <span class="ansi-green-fg">━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5828 - mae: 0.5170 
+
+<span class="ansi-bold">23/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6225 - mae: 0.5288
+
+<span class="ansi-bold">27/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6300 - mae: 0.5301
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6514 - mae: 0.5329 - val_loss: 0.1426 - val_mae: 0.2608
+
+Epoch 3/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.4686 - mae: 0.4353
+
+<span class="ansi-bold">12/30</span> <span class="ansi-green-fg">━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5394 - mae: 0.4895 
+
+<span class="ansi-bold">23/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5909 - mae: 0.5099
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6239 - mae: 0.5171 - val_loss: 0.1471 - val_mae: 0.2664
+
+Epoch 4/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.5322 - mae: 0.4250
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5532 - mae: 0.4716 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5937 - mae: 0.4932
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6287 - mae: 0.5045 - val_loss: 0.1538 - val_mae: 0.2787
+
+Epoch 5/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.6031 - mae: 0.5294
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6008 - mae: 0.5301 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6335 - mae: 0.5363
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6623 - mae: 0.5374 - val_loss: 0.1399 - val_mae: 0.2592
+
+Epoch 6/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.5238 - mae: 0.4633
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5344 - mae: 0.4810 
+
+<span class="ansi-bold">20/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5792 - mae: 0.4957
+
+<span class="ansi-bold">29/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6093 - mae: 0.5029
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6208 - mae: 0.5049 - val_loss: 0.1425 - val_mae: 0.2655
+
+Epoch 7/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.4629 - mae: 0.4436
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5179 - mae: 0.4737 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5764 - mae: 0.4937
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6186 - mae: 0.5041 - val_loss: 0.1458 - val_mae: 0.2622
+
+Epoch 8/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.7434 - mae: 0.5008
+
+<span class="ansi-bold">10/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6004 - mae: 0.4838 
+
+<span class="ansi-bold">20/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6230 - mae: 0.5003
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6434 - mae: 0.5068
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6476 - mae: 0.5076 - val_loss: 0.1396 - val_mae: 0.2558
+
+Epoch 9/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.4548 - mae: 0.4183
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5243 - mae: 0.4651 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5783 - mae: 0.4903
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6186 - mae: 0.5031 - val_loss: 0.1391 - val_mae: 0.2555
+
+Epoch 10/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.5496 - mae: 0.4300
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5368 - mae: 0.4686 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5805 - mae: 0.4904
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6149 - mae: 0.5019 - val_loss: 0.1415 - val_mae: 0.2572
+
+Epoch 11/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.5724 - mae: 0.4617
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5678 - mae: 0.4923 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6014 - mae: 0.5035
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6313 - mae: 0.5086 - val_loss: 0.1457 - val_mae: 0.2618
+
+Epoch 12/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">1s</span> 40ms/step - loss: 0.6551 - mae: 0.4773
+
+<span class="ansi-bold"> 9/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.5607 - mae: 0.4806 
+
+<span class="ansi-bold">18/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5928 - mae: 0.4967
+
+<span class="ansi-bold">27/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6164 - mae: 0.5040
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6394 - mae: 0.5080 - val_loss: 0.1416 - val_mae: 0.2592
+
+Epoch 13/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 15ms/step - loss: 0.6151 - mae: 0.5070
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5869 - mae: 0.5089 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6231 - mae: 0.5193
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6561 - mae: 0.5228 - val_loss: 0.1428 - val_mae: 0.2590
+
+Epoch 14/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.4880 - mae: 0.4263
+
+<span class="ansi-bold">10/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5398 - mae: 0.4793 
+
+<span class="ansi-bold">20/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5946 - mae: 0.5014
+
+<span class="ansi-bold">29/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6211 - mae: 0.5068
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6315 - mae: 0.5085 - val_loss: 0.1414 - val_mae: 0.2577
+
+Epoch 14: early stopping
+
+Restoring model weights from the end of the best epoch: 9.
+
+
+
+--- Training GRU Model ---
+
+Epoch 1/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">26s</span> 917ms/step - loss: 0.6778 - mae: 0.6254
+
+<span class="ansi-bold">10/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.7206 - mae: 0.6018   
+
+<span class="ansi-bold">20/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.7422 - mae: 0.6030
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.7610 - mae: 0.5991
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">1s</span> 11ms/step - loss: 0.7650 - mae: 0.5990 - val_loss: 0.1564 - val_mae: 0.2863
+
+Epoch 2/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 24ms/step - loss: 0.4707 - mae: 0.4762
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5470 - mae: 0.5012 
+
+<span class="ansi-bold">21/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6035 - mae: 0.5207
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6463 - mae: 0.5300 - val_loss: 0.1596 - val_mae: 0.2881
+
+Epoch 3/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.5403 - mae: 0.4810
+
+<span class="ansi-bold">11/30</span> <span class="ansi-green-fg">━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.5567 - mae: 0.4991 
+
+<span class="ansi-bold">20/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6104 - mae: 0.5192
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 5ms/step - loss: 0.6525 - mae: 0.5296
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6584 - mae: 0.5308 - val_loss: 0.1618 - val_mae: 0.2876
+
+Epoch 4/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 15ms/step - loss: 0.5071 - mae: 0.4601
+
+<span class="ansi-bold"> 9/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5194 - mae: 0.4647 
+
+<span class="ansi-bold">17/30</span> <span class="ansi-green-fg">━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5752 - mae: 0.4883
+
+<span class="ansi-bold">26/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6180 - mae: 0.5047
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6453 - mae: 0.5109 - val_loss: 0.1466 - val_mae: 0.2685
+
+Epoch 5/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.5427 - mae: 0.4820
+
+<span class="ansi-bold"> 9/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5919 - mae: 0.5191 
+
+<span class="ansi-bold">17/30</span> <span class="ansi-green-fg">━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6211 - mae: 0.5318
+
+<span class="ansi-bold">26/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6406 - mae: 0.5351
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6630 - mae: 0.5380 - val_loss: 0.1573 - val_mae: 0.2859
+
+Epoch 6/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 17ms/step - loss: 0.4526 - mae: 0.4567
+
+<span class="ansi-bold"> 9/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5366 - mae: 0.5168 
+
+<span class="ansi-bold">17/30</span> <span class="ansi-green-fg">━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5904 - mae: 0.5342
+
+<span class="ansi-bold">25/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6240 - mae: 0.5392
+
+<span class="ansi-bold">28/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━</span> <span class="ansi-bold">0s</span> 8ms/step - loss: 0.6346 - mae: 0.5404
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 9ms/step - loss: 0.6526 - mae: 0.5426 - val_loss: 0.1640 - val_mae: 0.2938
+
+Epoch 7/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 14ms/step - loss: 0.5304 - mae: 0.4671
+
+<span class="ansi-bold">10/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5559 - mae: 0.4979 
+
+<span class="ansi-bold">18/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5932 - mae: 0.5127
+
+<span class="ansi-bold">26/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.6189 - mae: 0.5213
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6420 - mae: 0.5253 - val_loss: 0.1589 - val_mae: 0.2839
+
+Epoch 8/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 13ms/step - loss: 0.4911 - mae: 0.4631
+
+<span class="ansi-bold"> 9/30</span> <span class="ansi-green-fg">━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.4966 - mae: 0.4770 
+
+<span class="ansi-bold">17/30</span> <span class="ansi-green-fg">━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5468 - mae: 0.4971
+
+<span class="ansi-bold">25/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━</span> <span class="ansi-bold">0s</span> 6ms/step - loss: 0.5805 - mae: 0.5067
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6086 - mae: 0.5110 - val_loss: 0.1471 - val_mae: 0.2667
+
+Epoch 9/15
+
+
+<span class="ansi-bold"> 1/30</span> <span class="ansi-white-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 16ms/step - loss: 0.4344 - mae: 0.4212
+
+<span class="ansi-bold"> 8/30</span> <span class="ansi-green-fg">━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.4923 - mae: 0.4754 
+
+<span class="ansi-bold">16/30</span> <span class="ansi-green-fg">━━━━━━━━━━</span><span class="ansi-white-fg">━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.5468 - mae: 0.5023
+
+<span class="ansi-bold">25/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━</span><span class="ansi-white-fg">━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.5862 - mae: 0.5160
+
+<span class="ansi-bold">30/30</span> <span class="ansi-green-fg">━━━━━━━━━━━━━━━━━━━━</span> <span class="ansi-bold">0s</span> 7ms/step - loss: 0.6157 - mae: 0.5219 - val_loss: 0.1476 - val_mae: 0.2698
+
+Epoch 9: early stopping
+
+Restoring model weights from the end of the best epoch: 4.
+
+WARNING:tensorflow:5 out of the last 15 calls to &lt;function TensorFlowTrainer.make_predict_function.&lt;locals&gt;.one_step_on_data_distributed at 0x3171831c0&gt; triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+</pre>
+</div>
+</div>
+</div>
+<p>Performance summary table (includes baselines). Metrics are computed on reconstructed <strong>job-opening levels</strong> for comparability.</p>
+<div id="c357c07d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:41.732861Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:41.732660Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:41.767170Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:41.766939Z&quot;}}" data-execution_count="7">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 7. PERFORMANCE SUMMARY TABLE</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>all_rows <span class="op">=</span> baseline_rows <span class="op">+</span> [</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    {k: v <span class="cf">for</span> k, v <span class="kw">in</span> results[a].items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"history"</span>} <span class="cf">for</span> a <span class="kw">in</span> architectures</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>df_metrics <span class="op">=</span> pd.DataFrame(all_rows).set_index(<span class="st">"Model"</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">=== FINAL TEST PERFORMANCE COMPARISON (LEVEL) ==="</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df_metrics.to_markdown())</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    df_metrics.to_csv(ARTIFACT_DIR <span class="op">/</span> <span class="st">"metrics_level.csv"</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># also store model-space note</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    meta <span class="op">=</span> {</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"target_transform"</span>: CONFIG[<span class="st">"TARGET_TRANSFORM"</span>],</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"window"</span>: CONFIG[<span class="st">"WINDOW"</span>],</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"horizon"</span>: CONFIG[<span class="st">"HORIZON"</span>],</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"n_test_windows"</span>: <span class="bu">int</span>(<span class="bu">len</span>(y_test_level)),</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"features"</span>: CONFIG[<span class="st">"FEATURES"</span>],</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"target"</span>: CONFIG[<span class="st">"TARGET"</span>],</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    (ARTIFACT_DIR <span class="op">/</span> <span class="st">"run_metadata.json"</span>).write_text(json.dumps(meta, indent<span class="op">=</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+=== FINAL TEST PERFORMANCE COMPARISON (LEVEL) ===
+| Model                    |      MAE |     RMSE |        R2 |    MAPE% |
+|:-------------------------|---------:|---------:|----------:|---------:|
+| Naive (persistence)      | 0.160813 | 0.228522 | 0.97755   | 0.264447 |
+| Ridge (flattened window) | 1.28585  | 1.45975  | 0.0839469 | 2.10603  |
+| SimpleRNN                | 0.28867  | 0.366394 | 0.942289  | 0.473344 |
+| LSTM                     | 0.168236 | 0.231519 | 0.976957  | 0.276708 |
+| GRU                      | 0.1607   | 0.229088 | 0.977439  | 0.264308 |</code></pre>
+</div>
+</div>
+<p>Performance visualizations: level predictions, error comparison, and residual diagnostics.</p>
+<div id="4999c42f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:41.768335Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:41.768247Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:42.767560Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:42.767243Z&quot;}}" data-execution_count="8">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 8. COMPARATIVE VISUALIZATIONS</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ==========================================</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>test_dates <span class="op">=</span> df_model[<span class="st">'Date'</span>].iloc[<span class="op">-</span><span class="bu">len</span>(y_test_level):].values</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>y_true_level <span class="op">=</span> y_test_level.flatten()</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">14</span>), sharex<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Top Plot: Actual vs Model Predictions (level)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(test_dates, y_true_level, color<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">'Actual Job Openings'</span>, lw<span class="op">=</span><span class="dv">2</span>, zorder<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(test_dates, naive_pred_level, color<span class="op">=</span><span class="st">"gray"</span>, label<span class="op">=</span><span class="st">'Naive (persistence)'</span>, linestyle<span class="op">=</span><span class="st">':'</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(test_dates, ridge_pred_level, color<span class="op">=</span><span class="st">"purple"</span>, label<span class="op">=</span><span class="st">'Ridge baseline'</span>, linestyle<span class="op">=</span><span class="st">'-.'</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>colors <span class="op">=</span> {<span class="st">"SimpleRNN"</span>: <span class="st">"orange"</span>, <span class="st">"LSTM"</span>: <span class="st">"blue"</span>, <span class="st">"GRU"</span>: <span class="st">"green"</span>}</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> arch <span class="kw">in</span> architectures:</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>].plot(test_dates, predictions[arch], color<span class="op">=</span>colors[arch],</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>                 label<span class="op">=</span><span class="ss">f'</span><span class="sc">{</span>arch<span class="sc">}</span><span class="ss"> Predicted'</span>, linestyle<span class="op">=</span><span class="st">'--'</span>, alpha<span class="op">=</span><span class="fl">0.85</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'Test Set (Level): Actual vs Baselines vs Recurrent Models'</span>, fontsize<span class="op">=</span><span class="dv">14</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'Data Analyst Job Openings'</span>)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, ncol<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Middle Plot: Metric Benchmarks</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>ax_metrics <span class="op">=</span> axes[<span class="dv">1</span>]</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>plot_df <span class="op">=</span> df_metrics[[<span class="st">'MAE'</span>, <span class="st">'RMSE'</span>]].copy()</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>plot_df.plot(kind<span class="op">=</span><span class="st">'bar'</span>, ax<span class="op">=</span>ax_metrics, color<span class="op">=</span>[<span class="st">'#2b5c8f'</span>, <span class="st">'#d95f02'</span>])</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>ax_metrics.set_title(<span class="st">'Prediction Errors by Model (Lower is Better)'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>ax_metrics.set_xticklabels(plot_df.index, rotation<span class="op">=</span><span class="dv">20</span>, ha<span class="op">=</span><span class="st">'right'</span>)</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>ax_metrics.set_ylabel(<span class="st">'Error (Job Posting Count)'</span>)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>ax_metrics.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Bottom Plot: Residuals over time for best DL model by MAE</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>dl_only <span class="op">=</span> df_metrics.loc[[a <span class="cf">for</span> a <span class="kw">in</span> architectures <span class="cf">if</span> a <span class="kw">in</span> df_metrics.index]]</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>best_dl <span class="op">=</span> dl_only[<span class="st">'MAE'</span>].astype(<span class="bu">float</span>).idxmin()</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>residuals <span class="op">=</span> y_true_level <span class="op">-</span> predictions[best_dl]</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].plot(test_dates, residuals, color<span class="op">=</span>colors.get(best_dl, <span class="st">'steelblue'</span>), lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="ss">f'</span><span class="sc">{</span>best_dl<span class="sc">}</span><span class="ss"> residual (actual-pred)'</span>)</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].set_title(<span class="ss">f'Residual Diagnostics (Best DL by MAE: </span><span class="sc">{</span>best_dl<span class="sc">}</span><span class="ss">)'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].set_ylabel(<span class="st">'Residual (job postings)'</span>)</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].set_xlabel(<span class="st">'Date'</span>)</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">2</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> CONFIG[<span class="st">"SAVE_ARTIFACTS"</span>]:</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    plt.savefig(ARTIFACT_DIR <span class="op">/</span> <span class="st">"test_comparison.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>, bbox_inches<span class="op">=</span><span class="st">'tight'</span>)</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="RNN_LSTM_GRU_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Training tensor dimensions / quick sanity check.</p>
+<div id="f11ecae3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-15T15:48:42.769880Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-15T15:48:42.769777Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-15T15:48:42.772114Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-15T15:48:42.771729Z&quot;}}" data-execution_count="9">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- Training Data Tensor Dimensions ---"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"X_train shape: </span><span class="sc">{</span>X_train<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"y_train shape: </span><span class="sc">{</span>y_train<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">40</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"1. Samples (Total sequences):     </span><span class="sc">{</span>X_train<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"2. Timesteps (Lookback Window):   </span><span class="sc">{</span>X_train<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> (Should match CONFIG['WINDOW'])"</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"3. Features (Stock indicators):   </span><span class="sc">{</span>X_train<span class="sc">.</span>shape[<span class="dv">2</span>]<span class="sc">}</span><span class="ss"> (Should be </span><span class="sc">{</span><span class="bu">len</span>(CONFIG[<span class="st">'FEATURES'</span>])<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Target transform: </span><span class="sc">{</span>CONFIG[<span class="st">'TARGET_TRANSFORM'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Artifacts dir: </span><span class="sc">{</span>ARTIFACT_DIR <span class="cf">if</span> CONFIG[<span class="st">'SAVE_ARTIFACTS'</span>] <span class="cf">else</span> <span class="st">'(disabled)'</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>--- Training Data Tensor Dimensions ---
+X_train shape: (930, 40, 4)
+y_train shape: (930, 1)
+----------------------------------------
+1. Samples (Total sequences):     930
+2. Timesteps (Lookback Window):   40 (Should match CONFIG['WINDOW'])
+3. Features (Stock indicators):   4 (Should be 4)
+Target transform: diff
+Artifacts dir: artifacts/rnn_lstm_gru</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
