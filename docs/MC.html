@@ -150,8 +150,24 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#traditional-vs-deep-learning" id="toc-traditional-vs-deep-learning" class="nav-link active" data-scroll-target="#traditional-vs-deep-learning">Traditional vs deep learning</a></li>
+  <li><a href="#the-models-in-plain-english" id="toc-the-models-in-plain-english" class="nav-link" data-scroll-target="#the-models-in-plain-english">The models in plain English</a>
+  <ul class="collapse">
+  <li><a href="#simple-yardsticks" id="toc-simple-yardsticks" class="nav-link" data-scroll-target="#simple-yardsticks">Simple yardsticks</a></li>
+  <li><a href="#traditional-time-series-models" id="toc-traditional-time-series-models" class="nav-link" data-scroll-target="#traditional-time-series-models">Traditional time-series models</a></li>
+  <li><a href="#deep-learning-models" id="toc-deep-learning-models" class="nav-link" data-scroll-target="#deep-learning-models">Deep-learning models</a></li>
+  </ul></li>
+  <li><a href="#the-metrics-in-plain-english" id="toc-the-metrics-in-plain-english" class="nav-link" data-scroll-target="#the-metrics-in-plain-english">The metrics in plain English</a>
+  <ul class="collapse">
+  <li><a href="#the-dieboldmariano-test" id="toc-the-dieboldmariano-test" class="nav-link" data-scroll-target="#the-dieboldmariano-test">The Diebold–Mariano test</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -176,6 +192,7 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Model Comparison</h1>
+<p class="subtitle lead">How the traditional time-series models and the deep-learning models stack up, and how to read the comparison</p>
 </div>
 
 
@@ -192,8 +209,200 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Plain-English summary
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The question:</strong> When we forecast data-analysis (DA) job openings from stock prices, does a traditional statistical model or a deep-learning model make smaller mistakes?</p>
+<p><strong>The answer:</strong> The traditional model (SARIMAX) won every head-to-head comparison. Its forecasts missed by about 1.6 to 1.9 points on average, while the deep-learning models in this comparison missed by roughly 6 to 23 points, and a formal test says the gap is far too large to be luck.</p>
+</div>
+</div>
+<section id="traditional-vs-deep-learning" class="level2">
+<h2 class="anchored" data-anchor-id="traditional-vs-deep-learning">Traditional vs deep learning</h2>
+<div id="tbl-dm" class="dm-table quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: <strong>Diebold–Mariano comparison of stock-based SARIMAX and deep-learning models for DA job openings.</strong> Each row pits one deep-learning (DL) model against the same SARIMAX forecasts over the same 36 days. Lower RMSE and MAE is better.
+</figcaption>
+<div aria-describedby="tbl-dm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="dm-table caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>DL model</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">SARIMAX RMSE</th>
+<th style="text-align: right;">DL RMSE</th>
+<th style="text-align: right;">SARIMAX MAE</th>
+<th style="text-align: right;">DL MAE</th>
+<th style="text-align: right;">DM statistic</th>
+<th style="text-align: right;">p-value</th>
+<th>Lower-loss model</th>
+<th>Significant</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GRU</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">1.9117</td>
+<td style="text-align: right;">19.0488</td>
+<td style="text-align: right;">1.5561</td>
+<td style="text-align: right;">19.0307</td>
+<td style="text-align: right;">-65.051</td>
+<td style="text-align: right;">&lt;0.001</td>
+<td><strong>SARIMAX</strong></td>
+<td><span class="sig-yes">Yes ✓</span></td>
+</tr>
+<tr class="even">
+<td>LSTM</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">1.9117</td>
+<td style="text-align: right;">6.3642</td>
+<td style="text-align: right;">1.5561</td>
+<td style="text-align: right;">6.3195</td>
+<td style="text-align: right;">-33.941</td>
+<td style="text-align: right;">&lt;0.001</td>
+<td><strong>SARIMAX</strong></td>
+<td><span class="sig-yes">Yes ✓</span></td>
+</tr>
+<tr class="odd">
+<td>SimpleRNN</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">1.9117</td>
+<td style="text-align: right;">22.8928</td>
+<td style="text-align: right;">1.5561</td>
+<td style="text-align: right;">22.8345</td>
+<td style="text-align: right;">-43.662</td>
+<td style="text-align: right;">&lt;0.001</td>
+<td><strong>SARIMAX</strong></td>
+<td><span class="sig-yes">Yes ✓</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>How to read this table.</strong> Pick a row and compare the SARIMAX and DL columns side by side. In every row the SARIMAX errors are several times smaller. The last four columns ask whether that difference is real or could be chance: a large DM statistic with a p-value below 0.05 means it is real, and <em>Lower-loss model</em> names the winner.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Which deep-learning runs are these?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This comparison uses an earlier round of deep-learning forecasts, scored over their final 36 days (ending 1 January 2026). The <a href="./DL.html">Deep Learning Analysis</a> page reports a later, revised set of recurrent models, evaluated on a different test window, whose errors are much smaller (RMSE about 0.23). The two sets of numbers are not directly comparable.</p>
+</div>
+</div>
+</section>
+<section id="the-models-in-plain-english" class="level2">
+<h2 class="anchored" data-anchor-id="the-models-in-plain-english">The models in plain English</h2>
+<p>Every model here tries to do the same thing: look at what has happened so far and guess the next value of the job-openings index.</p>
+<section id="simple-yardsticks" class="level3">
+<h3 class="anchored" data-anchor-id="simple-yardsticks">Simple yardsticks</h3>
+<p><strong>Naive (persistence)</strong>: “Tomorrow will look like today.” It just repeats the last value. It sounds too simple to be useful, but for a smooth series that changes slowly it is very hard to beat, so every serious model should be checked against it.</p>
+<p><strong>Ridge regression</strong>: draws a best-fit straight-line relationship between the recent stock prices and job openings, with a built-in brake that stops it from leaning too hard on any one input. It is a quick, transparent benchmark rather than a time-series specialist.</p>
+</section>
+<section id="traditional-time-series-models" class="level3">
+<h3 class="anchored" data-anchor-id="traditional-time-series-models">Traditional time-series models</h3>
+<p><strong>ARIMA</strong>: forecasts a series from its own past. It looks at recent values and recent forecast mistakes and projects the pattern forward. Think of it as an experienced forecaster who only studies this one chart.</p>
+<p><strong>SARIMAX</strong>: ARIMA with two upgrades. The <strong>S</strong> (<em>seasonal</em>) lets it learn repeating cycles, such as weekly ups and downs. The <strong>X</strong> (<em>exogenous</em>, meaning outside inputs) lets it also use other series, here stock prices for MSFT, C3.ai, NVDA and GOOGL, to help explain job openings. The ARIMAX models on the <a href="./AI_Job_Openings_Time_Series_runs_faster.html">Stats for Nerds</a> page work the same way, using CAPEX, PPI and NVIDIA revenue as the outside inputs.</p>
+<p><strong>Prophet</strong>: a forecasting tool from Meta that splits a series into a long-run trend plus repeating weekly and yearly patterns, then extends each piece forward. It is easy to use but does not use outside inputs in our setup.</p>
+</section>
+<section id="deep-learning-models" class="level3">
+<h3 class="anchored" data-anchor-id="deep-learning-models">Deep-learning models</h3>
+<p>All three are <strong>recurrent neural networks</strong>: they read the data one day at a time, in order, and carry a running “memory” of what they have seen. In our setup each one reads a 40-day window of stock prices and predicts the next day.</p>
+<p><strong>SimpleRNN</strong>: the most basic version. Its memory fades quickly, so it struggles to use information from more than a few steps back.</p>
+<p><strong>LSTM (long short-term memory)</strong>: adds “gates” that decide what to remember, what to forget and what to pass on, so it can hold on to useful information for much longer.</p>
+<p><strong>GRU (gated recurrent unit)</strong>: a streamlined LSTM with fewer gates. It often performs about as well as an LSTM while being faster to train.</p>
+</section>
+</section>
+<section id="the-metrics-in-plain-english" class="level2">
+<h2 class="anchored" data-anchor-id="the-metrics-in-plain-english">The metrics in plain English</h2>
+<p>All error metrics compare each forecast with what actually happened. The difference on a given day is that day’s <strong>error</strong> (or <em>residual</em>).</p>
+<div id="tbl-metrics" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: <strong>Accuracy metrics used across the site.</strong>
+</figcaption>
+<div aria-describedby="tbl-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>What it measures</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>MAE</strong> (mean absolute error)</td>
+<td>The average size of the miss, ignoring whether the forecast was too high or too low</td>
+<td>In the units of the index. An MAE of 1.56 means forecasts were off by about 1.56 points on a typical day. Lower is better.</td>
+</tr>
+<tr class="even">
+<td><strong>RMSE</strong> (root mean squared error)</td>
+<td>Like MAE, but big misses count extra because errors are squared before averaging</td>
+<td>Same units as MAE. If RMSE is much larger than MAE, the model has some large misses. Lower is better.</td>
+</tr>
+<tr class="odd">
+<td><strong>MAPE</strong> (mean absolute percentage error)</td>
+<td>The average miss as a percentage of the actual value</td>
+<td>Easy to compare across series of different sizes. A MAPE of 0.3% means forecasts were off by 0.3% on average. Lower is better.</td>
+</tr>
+<tr class="even">
+<td><strong>R²</strong> (coefficient of determination)</td>
+<td>How much of the ups and downs in the actual series the forecasts capture</td>
+<td>1 means a perfect match; 0 means no better than always guessing the average. Higher is better.</td>
+</tr>
+<tr class="odd">
+<td><strong>N</strong></td>
+<td>The number of forecasts being compared</td>
+<td>Here, 36 days. More days make a comparison more trustworthy.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="the-dieboldmariano-test" class="level3">
+<h3 class="anchored" data-anchor-id="the-dieboldmariano-test">The Diebold–Mariano test</h3>
+<p>Even if one model has a lower average error, the gap could be a fluke of the particular days tested. The <strong>Diebold–Mariano (DM) test</strong> checks whether two models’ forecast errors are <em>consistently</em> different, day after day, or just different by chance.</p>
+<ul>
+<li><strong>DM statistic</strong>: how big and how consistent the gap is. The further from zero, the stronger the evidence. The sign shows which model had the larger errors; in the table above, negative values mean SARIMAX’s errors were smaller.</li>
+<li><strong>p-value</strong>: the probability of seeing a gap this large if the two models were really equally accurate. Below 0.05 is the usual cut-off for “statistically significant”; below 0.001 means it is almost certainly not chance.</li>
+<li><strong>Lower-loss model</strong>: the model with the smaller errors.</li>
+<li><strong>Significant</strong>: “Yes” when the p-value is below 0.05, so the winner really is better rather than lucky.</li>
+</ul>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

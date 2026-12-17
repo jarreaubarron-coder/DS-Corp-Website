@@ -87,3 +87,22 @@ hr {
   color: var(--gu-blue) !important;
   border-left-color: var(--gu-blue) !important;
 }
+
+/* Model Comparison: Diebold–Mariano table styled like the slide */
+.dm-table thead th {
+  background: var(--gu-blue);
+  color: #fff;
+  vertical-align: middle;
+}
+.dm-table { overflow-x: auto; }  /* scroll the wide table on phones, not the page */
+.dm-table td { vertical-align: middle; }
+.dm-table tbody tr:nth-child(even) { background: #eef3fa; }
+.sig-yes {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1.5px solid #2e7d32;
+  border-radius: 0.4rem;
+  color: #2e7d32;
+  font-weight: 600;
+  white-space: nowrap;
+}
