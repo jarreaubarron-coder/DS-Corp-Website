@@ -1,6 +1,7 @@
 ---
 title: "AI Adoption and Data-Related Jobs in the US"
 subtitle: "Why it matters: AI is reshaping skills, hiring demand, and the future of work across industries."
+author: "Geoffrey J Barron"
 
 format:
   html:

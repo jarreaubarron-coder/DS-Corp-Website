@@ -2086,3 +2086,7 @@ best_models %>%
 - CAPEX and PPI are interpolated to a daily frequency, which smooths their dynamics.
 - NVIDIA revenue is reported quarterly. It is carried forward across each quarter's days and months, so it moves in steps, and each quarter's figure is assigned from the quarter-end month, before it would actually have been published.
 - CCF and regression results describe association, not causation.
+
+::: page-byline
+Author: Geoffrey J Barron · Original analysis by Dr. Purna Gamage
+:::

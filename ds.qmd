@@ -414,3 +414,7 @@ Together, these four angles allow the dashboard to tell a clear story. Google Tr
 
 The final dashboard will therefore focus on a smaller set of useful indicators instead of including every downloaded dataset. This will make the dashboard more professional and easier to interpret.
 :::
+
+::: page-byline
+Author: Geoffrey J Barron
+:::

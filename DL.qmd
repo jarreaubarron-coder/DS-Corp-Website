@@ -88,3 +88,7 @@ The notebooks below are shown with their saved outputs; they are not re-run when
 | [Keras Tuner search](RNN/Keras_tuner.ipynb) | Random hyperparameter search and evaluation of the champion model |
 
 Downloads: [combined results (CSV)](RNN/artifacts/dl_results_summary.csv) · [best hyperparameters (JSON)](RNN/artifacts/keras_tuner/best_hyperparameters.json) · [tuning trials (CSV)](RNN/artifacts/keras_tuner/tuning_trials.csv)
+
+::: page-byline
+Author: Geoffrey J Barron
+:::

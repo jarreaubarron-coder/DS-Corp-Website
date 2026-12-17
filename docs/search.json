@@ -53,7 +53,7 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "About this site\n\n1 + 1\n\n[1] 2"
+    "text": "About this site\n\n1 + 1\n\n[1] 2\n\n\n\nAuthor: Geoffrey J Barron"
   },
   {
     "objectID": "ds.html",
@@ -333,7 +333,7 @@
     "href": "DL.html#code-and-artifacts",
     "title": "Deep Learning Analysis",
     "section": "Code and artifacts",
-    "text": "Code and artifacts\nThe notebooks below are shown with their saved outputs; they are not re-run when the site is built.\n\n\n\nNotebook\nWhat it does\n\n\n\n\nSimpleRNN vs LSTM vs GRU\nFixed-architecture comparison, baselines, walk-forward check, residual diagnostics\n\n\nLSTM baseline\nSingle LSTM with training curves and test predictions\n\n\nKeras Tuner search\nRandom hyperparameter search and evaluation of the champion model\n\n\n\nDownloads: combined results (CSV) · best hyperparameters (JSON) · tuning trials (CSV)"
+    "text": "Code and artifacts\nThe notebooks below are shown with their saved outputs; they are not re-run when the site is built.\n\n\n\nNotebook\nWhat it does\n\n\n\n\nSimpleRNN vs LSTM vs GRU\nFixed-architecture comparison, baselines, walk-forward check, residual diagnostics\n\n\nLSTM baseline\nSingle LSTM with training curves and test predictions\n\n\nKeras Tuner search\nRandom hyperparameter search and evaluation of the champion model\n\n\n\nDownloads: combined results (CSV) · best hyperparameters (JSON) · tuning trials (CSV)\n\nAuthor: Geoffrey J Barron"
   },
   {
     "objectID": "RNN/RNN_LSTM_GRU.html",
@@ -375,7 +375,7 @@
     "href": "MC.html#the-metrics-in-plain-english",
     "title": "Model Comparison",
     "section": "The metrics in plain English",
-    "text": "The metrics in plain English\nAll error metrics compare each forecast with what actually happened. The difference on a given day is that day’s error (or residual).\n\n\n\nTable 2: Accuracy metrics used across the site.\n\n\n\n\n\n\n\n\n\n\nMetric\nWhat it measures\nHow to read it\n\n\n\n\nMAE (mean absolute error)\nThe average size of the miss, ignoring whether the forecast was too high or too low\nIn the units of the index. An MAE of 1.56 means forecasts were off by about 1.56 points on a typical day. Lower is better.\n\n\nRMSE (root mean squared error)\nLike MAE, but big misses count extra because errors are squared before averaging\nSame units as MAE. If RMSE is much larger than MAE, the model has some large misses. Lower is better.\n\n\nMAPE (mean absolute percentage error)\nThe average miss as a percentage of the actual value\nEasy to compare across series of different sizes. A MAPE of 0.3% means forecasts were off by 0.3% on average. Lower is better.\n\n\nR² (coefficient of determination)\nHow much of the ups and downs in the actual series the forecasts capture\n1 means a perfect match; 0 means no better than always guessing the average. Higher is better.\n\n\nN\nThe number of forecasts being compared\nHere, 36 days. More days make a comparison more trustworthy.\n\n\n\n\n\n\n\nThe Diebold–Mariano test\nEven if one model has a lower average error, the gap could be a fluke of the particular days tested. The Diebold–Mariano (DM) test checks whether two models’ forecast errors are consistently different, day after day, or just different by chance.\n\nDM statistic: how big and how consistent the gap is. The further from zero, the stronger the evidence. The sign shows which model had the larger errors; in the table above, negative values mean SARIMAX’s errors were smaller.\np-value: the probability of seeing a gap this large if the two models were really equally accurate. Below 0.05 is the usual cut-off for “statistically significant”; below 0.001 means it is almost certainly not chance.\nLower-loss model: the model with the smaller errors.\nSignificant: “Yes” when the p-value is below 0.05, so the winner really is better rather than lucky."
+    "text": "The metrics in plain English\nAll error metrics compare each forecast with what actually happened. The difference on a given day is that day’s error (or residual).\n\n\n\nTable 2: Accuracy metrics used across the site.\n\n\n\n\n\n\n\n\n\n\nMetric\nWhat it measures\nHow to read it\n\n\n\n\nMAE (mean absolute error)\nThe average size of the miss, ignoring whether the forecast was too high or too low\nIn the units of the index. An MAE of 1.56 means forecasts were off by about 1.56 points on a typical day. Lower is better.\n\n\nRMSE (root mean squared error)\nLike MAE, but big misses count extra because errors are squared before averaging\nSame units as MAE. If RMSE is much larger than MAE, the model has some large misses. Lower is better.\n\n\nMAPE (mean absolute percentage error)\nThe average miss as a percentage of the actual value\nEasy to compare across series of different sizes. A MAPE of 0.3% means forecasts were off by 0.3% on average. Lower is better.\n\n\nR² (coefficient of determination)\nHow much of the ups and downs in the actual series the forecasts capture\n1 means a perfect match; 0 means no better than always guessing the average. Higher is better.\n\n\nN\nThe number of forecasts being compared\nHere, 36 days. More days make a comparison more trustworthy.\n\n\n\n\n\n\n\nThe Diebold–Mariano test\nEven if one model has a lower average error, the gap could be a fluke of the particular days tested. The Diebold–Mariano (DM) test checks whether two models’ forecast errors are consistently different, day after day, or just different by chance.\n\nDM statistic: how big and how consistent the gap is. The further from zero, the stronger the evidence. The sign shows which model had the larger errors; in the table above, negative values mean SARIMAX’s errors were smaller.\np-value: the probability of seeing a gap this large if the two models were really equally accurate. Below 0.05 is the usual cut-off for “statistically significant”; below 0.001 means it is almost certainly not chance.\nLower-loss model: the model with the smaller errors.\nSignificant: “Yes” when the p-value is below 0.05, so the winner really is better rather than lucky.\n\n\nAuthor: Geoffrey J Barron"
   },
   {
     "objectID": "Con.html#key-conclusions",
@@ -410,6 +410,20 @@
     "href": "Con.html#whats-next",
     "title": "Conclusions",
     "section": "What’s next",
-    "text": "What’s next\nIf we keep going, here’s where we’d take this research:\n\nCompare with past tech booms. Check whether today’s trends look like earlier technology boom-and-bust cycles, such as the dot-com era, using economic data from before 2020.\nBuild a better AI adoption score. Combine several measurements into one custom index that tracks AI adoption more directly than our stand-in numbers.\nUse better real-time data. Add new sources that show how businesses are actually using AI right now: how much they use it, how fast that’s growing and what it costs.\nRead the job ads. Use natural language processing (NLP), a way of teaching computers to read and understand text, to scan job descriptions and pick out AI-related skills, including brand-new ones.\nForecast skills, not just jobs. Build models that predict how the skills employers want will change over time.\n\n\n\n\n\n\n\nOverall direction: better data, better ways to measure AI adoption and more focus on forecasting the skills people will need."
+    "text": "What’s next\nIf we keep going, here’s where we’d take this research:\n\nCompare with past tech booms. Check whether today’s trends look like earlier technology boom-and-bust cycles, such as the dot-com era, using economic data from before 2020.\nBuild a better AI adoption score. Combine several measurements into one custom index that tracks AI adoption more directly than our stand-in numbers.\nUse better real-time data. Add new sources that show how businesses are actually using AI right now: how much they use it, how fast that’s growing and what it costs.\nRead the job ads. Use natural language processing (NLP), a way of teaching computers to read and understand text, to scan job descriptions and pick out AI-related skills, including brand-new ones.\nForecast skills, not just jobs. Build models that predict how the skills employers want will change over time.\n\n\n\n\n\n\n\nOverall direction: better data, better ways to measure AI adoption and more focus on forecasting the skills people will need.\n\n\n\n\nAuthor: Geoffrey J Barron"
+  },
+  {
+    "objectID": "DV.html",
+    "href": "DV.html",
+    "title": "Data Visualization",
+    "section": "",
+    "text": "Author: Geoffrey J Barron"
+  },
+  {
+    "objectID": "TS.html",
+    "href": "TS.html",
+    "title": "Time Series Analysis",
+    "section": "",
+    "text": "Author: Geoffrey J Barron"
   }
 ]

@@ -5,3 +5,7 @@ title: "Data Visualization"
 ```         
 
 ```
+
+::: page-byline
+Author: Geoffrey J Barron
+:::

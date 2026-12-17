@@ -80,3 +80,7 @@ Even if one model has a lower average error, the gap could be a fluke of the par
 -   **p-value**: the probability of seeing a gap this large if the two models were really equally accurate. Below 0.05 is the usual cut-off for "statistically significant"; below 0.001 means it is almost certainly not chance.
 -   **Lower-loss model**: the model with the smaller errors.
 -   **Significant**: "Yes" when the p-value is below 0.05, so the winner really is better rather than lucky.
+
+::: page-byline
+Author: Geoffrey J Barron
+:::

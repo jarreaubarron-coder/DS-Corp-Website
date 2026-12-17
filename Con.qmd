@@ -96,3 +96,7 @@ If we keep going, here's where we'd take this research:
 ::: {.callout-note appearance="simple" icon="false"}
 **Overall direction:** better data, better ways to measure AI adoption and more focus on forecasting the *skills* people will need.
 :::
+
+::: page-byline
+Author: Geoffrey J Barron
+:::

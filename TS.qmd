@@ -1,3 +1,7 @@
 ---
 title: "Time Series Analysis"
 ---
+
+::: page-byline
+Author: Geoffrey J Barron
+:::
