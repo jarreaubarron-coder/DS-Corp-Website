@@ -46,13 +46,13 @@ The rapid growth of generative AI raises important questions about how AI adopti
 **Data**
 
 | Variable(s) | Description | Source |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | DA, SW, ALL job openings | Daily job-posting indices | Indeed Hiring Lab |
 | CAPEX, PPI (Information) | Capital expenditure and producer price index (daily-interpolated) | FRED |
 | FEDFUNDS, PCE, PPI (Information) | Monthly macroeconomic indicators | FRED |
 | NVIDIA revenue | Quarterly revenue (US\$ millions), converted to US\$ billions and carried forward across each quarter's months and days (the same series used in the Ridge Regression Simulator and the Elasticity Dashboard) | NVIDIA quarterly results |
 
-: **Data used in this analysis.** The variables, what they measure, and where they come from. {#tbl-data}
+: **Data used in this analysis.** The variables, what they measure, and where they come from.
 
 ::: {.callout-tip appearance="simple" icon="false"}
 ## Plain-English summary
@@ -849,7 +849,7 @@ The final `r test_horizon` days are held out as a test period. Every model is fi
 | Regression + ARIMA errors | CAPEX + PPI | External signal |
 | Regression + ARIMA errors | NVIDIA revenue | External signal |
 
-: **Forecasting models compared.** Two baselines that use only a job series' own history, and ARIMAX models that add one group of outside predictors. {#tbl-design}
+: **Forecasting models compared.** Two baselines that use only a job series' own history, and ARIMAX models that add one group of outside predictors.
 
 Daily series are modelled with weekly seasonality (`frequency = 7`). The regression-with-ARIMA-error models use the **observed** predictor values in the test period (ex-post forecasts), so they measure how much the predictors explain out of sample rather than a fully operational forecast.
 
