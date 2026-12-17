@@ -122,10 +122,6 @@ ul.task-list li input[type="checkbox"] {
  <span class="dropdown-text">Data Visualization 3 - Job Skills Demand Dashboard</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="./AI_Job_Openings_Time_Series_runs_faster.html">
- <span class="dropdown-text">Stats for Nerds</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="./DL.html">
  <span class="dropdown-text">Deep Learning Analysis</span></a>
   </li>  
@@ -136,6 +132,10 @@ ul.task-list li input[type="checkbox"] {
         <li>
     <a class="dropdown-item" href="./Con.html">
  <span class="dropdown-text">Conclusions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./AI_Job_Openings_Time_Series_runs_faster.html">
+ <span class="dropdown-text">Stats for Nerds</span></a>
   </li>  
     </ul>
   </li>
@@ -162,6 +162,10 @@ ul.task-list li input[type="checkbox"] {
   // Quarto injects this inside <main>; move it to a full-width band under the navbar.
   (function () {
     var hero = document.currentScript.previousElementSibling;
+    // Resolve the image from the site root so pages in subfolders (e.g. RNN/) also find it.
+    var offset = document.querySelector('meta[name="quarto:offset"]');
+    var img = hero && hero.querySelector("img");
+    if (img && offset) img.src = offset.content + "Images/DSC-Hero-Image.webp";
     var content = document.getElementById("quarto-content");
     if (hero && content && content.parentNode) {
       content.parentNode.insertBefore(hero, content);

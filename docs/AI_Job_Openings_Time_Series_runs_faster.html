@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-25">
+<meta name="dcterms.date" content="2026-12-17">
 
 <title>AI Adoption and Job-Market Demand: Time-Series Analysis – Georgetown Data Science Corps - Summer 2026</title>
 <style>
@@ -6414,10 +6414,6 @@ border-left-color: var(--gu-blue) !important;
  <span class="dropdown-text">Data Visualization 3 - Job Skills Demand Dashboard</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="./AI_Job_Openings_Time_Series_runs_faster.html">
- <span class="dropdown-text">Stats for Nerds</span></a>
-  </li>  
-        <li>
     <a class="dropdown-item" href="./DL.html">
  <span class="dropdown-text">Deep Learning Analysis</span></a>
   </li>  
@@ -6428,6 +6424,10 @@ border-left-color: var(--gu-blue) !important;
         <li>
     <a class="dropdown-item" href="./Con.html">
  <span class="dropdown-text">Conclusions</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./AI_Job_Openings_Time_Series_runs_faster.html">
+ <span class="dropdown-text">Stats for Nerds</span></a>
   </li>  
     </ul>
   </li>
@@ -6539,6 +6539,10 @@ border-left-color: var(--gu-blue) !important;
   // Quarto injects this inside <main>; move it to a full-width band under the navbar.
   (function () {
     var hero = document.currentScript.previousElementSibling;
+    // Resolve the image from the site root so pages in subfolders (e.g. RNN/) also find it.
+    var offset = document.querySelector('meta[name="quarto:offset"]');
+    var img = hero && hero.querySelector("img");
+    if (img && offset) img.src = offset.content + "Images/DSC-Hero-Image.webp";
     var content = document.getElementById("quarto-content");
     if (hero && content && content.parentNode) {
       content.parentNode.insertBefore(hero, content);
@@ -6560,7 +6564,7 @@ border-left-color: var(--gu-blue) !important;
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 25, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -6588,10 +6592,8 @@ text-align: left !important; font-size: 0.92rem; line-height: 1.45; color: #3c46
 <li>Can CAPEX, PPI (Information), the Federal Funds Rate, PCE, and NVIDIA revenue help predict changes in job-market demand for data analytics roles?</li>
 </ol>
 <p><strong>Data</strong></p>
-<div id="tbl-data" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<div aria-describedby="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table">
+<caption><strong>Data used in this analysis.</strong> The variables, what they measure, and where they come from.</caption>
 <colgroup>
 <col style="width: 33%">
 <col style="width: 33%">
@@ -6627,12 +6629,6 @@ text-align: left !important; font-size: 0.92rem; line-height: 1.45; color: #3c46
 </tr>
 </tbody>
 </table>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 1. <strong>Data used in this analysis.</strong> The variables, what they measure, and where they come from.
-</figcaption>
-</figure>
-</div>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -6851,7 +6847,7 @@ Table 1. <strong>Data used in this analysis.</strong> The variables, what they 
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-nvidia-recent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2. <strong>NVIDIA revenue, most recent quarters.</strong> Revenue is reported once per quarter, in billions of US dollars. Each value is carried forward across the following months and days so it can be lined up with the job-posting data.
+Table 1. <strong>NVIDIA revenue, most recent quarters.</strong> Revenue is reported once per quarter, in billions of US dollars. Each value is carried forward across the following months and days so it can be lined up with the job-posting data.
 </figcaption>
 </figure>
 </div>
@@ -6955,7 +6951,7 @@ Table 2. <strong>NVIDIA revenue, most recent quarters.</strong> Revenue is repo
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-study-period-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 3. <strong>Common study period.</strong> The date range and size of the daily data once every source is trimmed to the dates they all share.
+Table 2. <strong>Common study period.</strong> The date range and size of the daily data once every source is trimmed to the dates they all share.
 </figcaption>
 </figure>
 </div>
@@ -7061,7 +7057,7 @@ Table 3. <strong>Common study period.</strong> The date range and size of the d
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-daily-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4. <strong>Variables used in the daily analysis.</strong> Each job-opening series and each outside predictor, grouped by type, with the data column it comes from.
+Table 3. <strong>Variables used in the daily analysis.</strong> Each job-opening series and each outside predictor, grouped by type, with the data column it comes from.
 </figcaption>
 </figure>
 </div>
@@ -7141,7 +7137,7 @@ Table 4. <strong>Variables used in the daily analysis.</strong> Each job-openin
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-daily-datasets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 5. <strong>The two daily datasets.</strong> Number of days and leftover missing values in the version used for the CCF and in the fully gap-filled version used for the models.
+Table 4. <strong>The two daily datasets.</strong> Number of days and leftover missing values in the version used for the CCF and in the fully gap-filled version used for the models.
 </figcaption>
 </figure>
 </div>
@@ -7407,7 +7403,7 @@ Figure 2. <strong>Job openings and NVIDIA revenue over time.</strong> Revenue i
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-regression-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 6. <strong>Simple regressions of job openings on each predictor group.</strong> R-squared shows how much of the movement in job openings each group tracks. It describes co-movement, not cause, because these series trend over time.
+Table 5. <strong>Simple regressions of job openings on each predictor group.</strong> R-squared shows how much of the movement in job openings each group tracks. It describes co-movement, not cause, because these series trend over time.
 </figcaption>
 </figure>
 </div>
@@ -7993,7 +7989,7 @@ Figure 6. <strong>Daily-change CCF: job openings vs NVIDIA revenue.</strong> Re
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-ccf-peaks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 7. <strong>Strongest lead-lag relationship for each pair.</strong> For every job series and predictor, the lag where the correlation of daily changes is largest. A positive lag means the predictor moves first, and Significant marks values outside the 95% limits.
+Table 6. <strong>Strongest lead-lag relationship for each pair.</strong> For every job series and predictor, the lag where the correlation of daily changes is largest. A positive lag means the predictor moves first, and Significant marks values outside the 95% limits.
 </figcaption>
 </figure>
 </div>
@@ -8007,10 +8003,8 @@ Table 7. <strong>Strongest lead-lag relationship for each pair.</strong> For ev
 <section id="design" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="design"><span class="header-section-number">5.1</span> Design</h2>
 <p>The final 36 days are held out as a test period. Every model is fitted on the training period only and then used to predict the test period.</p>
-<div id="tbl-design" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<div aria-describedby="tbl-design-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table">
+<caption><strong>Forecasting models compared.</strong> Two baselines that use only a job series’ own history, and ARIMAX models that add one group of outside predictors.</caption>
 <thead>
 <tr class="header">
 <th>Model</th>
@@ -8041,12 +8035,6 @@ Table 7. <strong>Strongest lead-lag relationship for each pair.</strong> For ev
 </tr>
 </tbody>
 </table>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-design-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 8. <strong>Forecasting models compared.</strong> Two baselines that use only a job series’ own history, and ARIMAX models that add one group of outside predictors.
-</figcaption>
-</figure>
-</div>
 <p>Daily series are modelled with weekly seasonality (<code>frequency = 7</code>). The regression-with-ARIMA-error models use the <strong>observed</strong> predictor values in the test period (ex-post forecasts), so they measure how much the predictors explain out of sample rather than a fully operational forecast.</p>
 <div class="cell">
 <details class="code-fold">
@@ -8605,7 +8593,7 @@ Figure 13. <strong>ARIMAX with NVIDIA revenue, whole series.</strong> Fitted va
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-selected-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 9. <strong>Models chosen by auto.arima.</strong> The error structure each forecasting model settled on for every job series, with AICc as the fit score (lower is better).
+Table 7. <strong>Models chosen by auto.arima.</strong> The error structure each forecasting model settled on for every job series, with AICc as the fit score (lower is better).
 </figcaption>
 </figure>
 </div>
@@ -8964,7 +8952,7 @@ Training set 0.07148177 -0.002503328</code></pre>
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-accuracy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 10. <strong>Accuracy on the held-out test days.</strong> RMSE, MAE and MAPE measure forecast error (lower is better). The last column compares each model with the ARIMA baseline, and bold rows mark the best model for each job series.
+Table 8. <strong>Accuracy on the held-out test days.</strong> RMSE, MAE and MAPE measure forecast error (lower is better). The last column compares each model with the ARIMA baseline, and bold rows mark the best model for each job series.
 </figcaption>
 </figure>
 </div>
@@ -9050,7 +9038,7 @@ Figure 14. <strong>Test-period error by model.</strong> RMSE for every model an
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-best-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 11. <strong>Best model for each job series.</strong> The model with the lowest test-period RMSE, and how far its error sits above or below the ARIMA baseline.
+Table 9. <strong>Best model for each job series.</strong> The model with the lowest test-period RMSE, and how far its error sits above or below the ARIMA baseline.
 </figcaption>
 </figure>
 </div>
@@ -9179,7 +9167,7 @@ Table 11. <strong>Best model for each job series.</strong> The model with the l
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-dm-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 12. <strong>Diebold-Mariano tests against the ARIMA baseline.</strong> Each test asks whether a model’s forecast errors differ from the baseline’s. A p-value under 0.05 marks a clear difference, and the lower-error model is named.
+Table 10. <strong>Diebold-Mariano tests against the ARIMA baseline.</strong> Each test asks whether a model’s forecast errors differ from the baseline’s. A p-value under 0.05 marks a clear difference, and the lower-error model is named.
 </figcaption>
 </figure>
 </div>
@@ -9340,7 +9328,7 @@ Table 12. <strong>Diebold-Mariano tests against the ARIMA baseline.</strong> Ea
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-monthly-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 13. <strong>First rows of the monthly dataset.</strong> DA job postings, the Federal Funds Rate, PCE, PPI (Information) and NVIDIA revenue, lined up by month.
+Table 11. <strong>First rows of the monthly dataset.</strong> DA job postings, the Federal Funds Rate, PCE, PPI (Information) and NVIDIA revenue, lined up by month.
 </figcaption>
 </figure>
 </div>
@@ -9579,7 +9567,7 @@ Figure 17. <strong>Autocorrelation of each monthly series.</strong> Correlation
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-adf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 14. <strong>Stationarity (ADF) test results.</strong> A p-value below 0.05 means the series has no persistent trend and is stationary. Otherwise it needs differencing or a model that handles trends.
+Table 12. <strong>Stationarity (ADF) test results.</strong> A p-value below 0.05 means the series has no persistent trend and is stationary. Otherwise it needs differencing or a model that handles trends.
 </figcaption>
 </figure>
 </div>
@@ -9950,7 +9938,7 @@ Figure 23. <strong>ACF and PACF after first and seasonal differencing.</strong>
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-arima-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 15. <strong>Non-seasonal ARIMA search.</strong> The ten best combinations of ARIMA settings for the regression residuals, ranked by AIC (lower is better). The highlighted row is the best.
+Table 13. <strong>Non-seasonal ARIMA search.</strong> The ten best combinations of ARIMA settings for the regression residuals, ranked by AIC (lower is better). The highlighted row is the best.
 </figcaption>
 </figure>
 </div>
@@ -10008,7 +9996,7 @@ Table 15. <strong>Non-seasonal ARIMA search.</strong> The ten best combinations
 <div aria-describedby="tbl-sarima-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="quarto-layout-row">
 <div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="tbl-sarima-search" style="flex-basis: 100.0%;justify-content: center;">
-<div id="tbl-sarima-search-1" class="table quarto-float quarto-figure quarto-figure-center anchored" style="width: auto !important; margin-left: auto; margin-right: auto;" data-quarto-postprocess="true">
+<div id="tbl-sarima-search-1" class="table quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <figure class="quarto-float quarto-subfloat-tbl figure">
 <div aria-describedby="tbl-sarima-search-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table id="tbl-sarima-search-1" class="table">
@@ -10148,7 +10136,7 @@ Table 15. <strong>Non-seasonal ARIMA search.</strong> The ten best combinations
 </div>
 <div class="quarto-layout-row">
 <div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="tbl-sarima-search" style="flex-basis: 100.0%;justify-content: center;">
-<div id="tbl-sarima-search-2" class="table table-striped table-hover table-condensed quarto-float quarto-figure quarto-figure-center anchored" style="width: auto !important; margin-left: auto; margin-right: auto;" data-quarto-postprocess="true">
+<div id="tbl-sarima-search-2" class="table table-striped table-hover table-condensed quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true" style="width: auto !important; margin-left: auto; margin-right: auto;">
 <figure class="quarto-float quarto-subfloat-tbl figure">
 <div aria-describedby="tbl-sarima-search-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table id="tbl-sarima-search-2" class="table table-striped table-hover table-condensed">
@@ -10203,7 +10191,7 @@ Table 15. <strong>Non-seasonal ARIMA search.</strong> The ten best combinations
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-sarima-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 16. <strong>Seasonal ARIMA (SARIMA) search.</strong> Candidate seasonal error models for the regression residuals, ranked by AIC and BIC (lower is better).
+Table 14. <strong>Seasonal ARIMA (SARIMA) search.</strong> Candidate seasonal error models for the regression residuals, ranked by AIC and BIC (lower is better).
 </figcaption>
 </figure>
 </div>
@@ -10344,7 +10332,7 @@ Table 16. <strong>Seasonal ARIMA (SARIMA) search.</strong> Candidate seasonal e
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-cv-rmse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 17. <strong>Rolling-origin cross-validation error.</strong> Forecast error (RMSE) for each months-ahead horizon, for the two SARIMA candidates. Lower is better.
+Table 15. <strong>Rolling-origin cross-validation error.</strong> Forecast error (RMSE) for each months-ahead horizon, for the two SARIMA candidates. Lower is better.
 </figcaption>
 </figure>
 </div>
@@ -10672,7 +10660,7 @@ PPIInformation  NVIDIARevenue
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-tbl" id="tbl-nvidia-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 18. <strong>Does NVIDIA revenue help?</strong> The estimated NVIDIA effect (US$ billions per quarter) for each job series, how statistically strong it is, and AICc with and without it. A lower AICc means the better model.
+Table 16. <strong>Does NVIDIA revenue help?</strong> The estimated NVIDIA effect (US$ billions per quarter) for each job series, how statistically strong it is, and AICc with and without it. A lower AICc means the better model.
 </figcaption>
 </figure>
 </div>
@@ -10808,7 +10796,7 @@ Table 18. <strong>Does NVIDIA revenue help?</strong> The estimated NVIDIA effec
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-final-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="plotly html-widget html-fill-item" id="htmlwidget-5c56d2de94b1bb531be7" style="width:100%;height:354px;"></div>
-<script type="application/json" data-for="htmlwidget-5c56d2de94b1bb531be7">{"x":{"visdat":{"7ed929c2374f":["function () ","plotlyVisDat"],"7ed9dbd38f4":["function () ","data"],"7ed91e62238":["function () ","data"],"7ed92bd08b81":["function () ","data"],"7ed9876d8a0":["function () ","data"]},"cur_data":"7ed9876d8a0","attrs":{"7ed9dbd38f4":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"ymin":{},"ymax":{},"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"95% PI","fillcolor":"rgba(66,146,198,0.2)","line":{"color":"transparent"},"inherit":true},"7ed91e62238":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"ymin":{},"ymax":{},"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"80% PI","fillcolor":"rgba(66,146,198,0.35)","line":{"color":"transparent"},"inherit":true},"7ed92bd08b81":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"type":"scatter","mode":"lines","name":"Actual","line":{"color":"#1F5A94"},"inherit":true},"7ed9876d8a0":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"type":"scatter","mode":"lines","name":"Forecast","line":{"color":"#B2182B"},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Forecast of Data Analysis Job Postings for the Next 36 Months","xaxis":{"domain":[0,1],"automargin":true,"title":"Year"},"yaxis":{"domain":[0,1],"automargin":true,"title":"Data Analysis Job Postings Index"},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"fillcolor":"rgba(66,146,198,0.2)","x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01","2029-05-01","2029-05-01","2029-04-01","2029-03-01","2029-02-01","2029-01-01","2028-12-01","2028-11-01","2028-10-01","2028-09-01","2028-08-01","2028-07-01","2028-06-01","2028-05-01","2028-04-01","2028-03-01","2028-02-01","2028-01-01","2027-12-01","2027-11-01","2027-10-01","2027-09-01","2027-08-01","2027-07-01","2027-06-01","2027-05-01","2027-04-01","2027-03-01","2027-02-01","2027-01-01","2026-12-01","2026-11-01","2026-10-01","2026-09-01","2026-08-01","2026-07-01","2026-06-01"],"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"95% PI","line":{"color":"transparent"},"y":[53.539114450140829,45.923420271537807,40.536430218232496,37.463086784088205,35.686379747257831,35.186281386911475,34.246030166249426,33.048124890453266,33.57231017123668,31.649499366863374,30.223688550562983,28.797438489622962,27.339800448544921,27.101314672592011,26.184783140252449,25.886178134418714,25.570952229594525,27.130307815230964,27.915300324972534,27.223088192337642,29.066337211310895,28.441362323002295,27.096194510523532,26.699047194797188,26.28491785814856,26.680709306700237,26.780446960829593,27.229323892812232,27.199592437659419,29.482746528063032,30.940426696500651,30.355189161299847,32.774584564069585,32.73263398681145,31.34877813439158,31.460485796012108,31.460485796012108,249.86043515896796,246.50292057737551,244.51878914544665,241.06327020484031,234.9821669884563,231.7500815980992,226.3101087007658,219.86782619619026,215.54816418341184,210.54432353455991,205.66647220080128,200.24904656445611,196.29258973947447,193.10937439273408,190.7134519029407,187.42367333442272,181.45163563241846,177.8051687130698,172.44471339143902,166.04806183626584,161.2340541774735,156.07473883796033,151.15896569667547,145.13266140032056,141.0982383446904,138.03392335058498,134.66585805619553,131.44486672226259,125.3421980008626,120.47705181585113,114.72832852132407,107.73635410719726,100.93056952076725,93.802194765004103,86.14885209850506,72.778833708499192],"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"fillcolor":"rgba(66,146,198,0.35)","x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01","2029-05-01","2029-05-01","2029-04-01","2029-03-01","2029-02-01","2029-01-01","2028-12-01","2028-11-01","2028-10-01","2028-09-01","2028-08-01","2028-07-01","2028-06-01","2028-05-01","2028-04-01","2028-03-01","2028-02-01","2028-01-01","2027-12-01","2027-11-01","2027-10-01","2027-09-01","2027-08-01","2027-07-01","2027-06-01","2027-05-01","2027-04-01","2027-03-01","2027-02-01","2027-01-01","2026-12-01","2026-11-01","2026-10-01","2026-09-01","2026-08-01","2026-07-01","2026-06-01"],"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"80% PI","line":{"color":"transparent"},"y":[56.868885962733017,52.885138120979207,49.755006799449028,48.447249970394616,48.155893927019015,48.952430416678098,49.169823779600911,49.021236103634436,50.510875973156864,49.478290519608372,48.882144205888324,48.23306533933755,47.725924981706228,48.571671217406944,48.664522498517535,49.310506519160278,49.882984617300806,52.279519275097719,53.856376027938097,53.915048547806599,56.472857002583318,56.525398992994255,55.827692598598759,56.050189958459413,56.392467360334471,57.657340849046882,58.584015040072146,59.821208486534772,60.544216001846941,63.547180351680709,65.694066256720731,65.769483534680248,68.822601820901738,69.385949803895997,68.584983335858652,69.258434922760316,69.258434922760316,212.06248603221974,209.26671537590843,207.8654733283621,205.01525294800814,199.56787261507588,196.99644203787912,192.2456748771481,186.52320263200275,182.9562795896893,178.74075545531736,174.68984065845464,170.14149706227019,166.94144697581223,164.37787630465886,162.62941523294876,160.0171535431503,154.75967527694948,151.86409301010423,147.29550193157226,141.73602944855958,137.80972579273194,133.59499947969525,129.68860915186053,124.74653686715926,121.66261149497583,119.37546769525966,116.83706690345053,114.5063009203424,109.36908678768143,105.55325820249965,100.96217949155745,95.266839927436081,89.946406334460846,84.583618183787564,79.187134249063661,69.449062195907004],"marker":{"color":"rgba(255,127,14,1)","line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01"],"y":[99.841724137931038,96.433548387096778,69.63333333333334,57.721935483870965,56.884333333333331,60.368709677419353,61.672903225806451,65.331000000000003,70.002580645161288,76.868333333333339,82.795161290322582,85.338709677419359,93.147499999999994,102.11548387096774,110.04066666666667,117.93451612903226,123.96466666666666,132.1409677419355,140.62064516129033,152.768,160.61290322580646,174.50966666666667,188.18516129032258,187.8590322580645,195.7042857142857,200.29516129032257,199.13666666666666,197.9041935483871,190.02966666666666,181.96129032258065,169.97322580645161,159.85533333333333,150.27935483870968,141.70433333333332,132.44967741935483,125.08290322580645,117.19714285714285,106.51129032258065,99.994,94.075483870967744,87.206000000000003,83.709999999999994,80.574838709677422,78.995333333333335,76.251935483870966,74.046000000000006,73.951290322580647,74.013548387096776,71.859999999999999,70.506774193548381,70.114333333333335,70.387419354838713,70.437333333333328,69.793870967741938,68.248387096774195,69.417333333333332,69.3683870967742,68.49133333333333,67.909677419354836,67.126451612903224,65.739642857142854,63.538387096774194,63.532333333333334,60.978709677419353,62.534666666666666,61.473225806451616,61.287741935483872,59.18266666666667,59.064193548387095,59.914999999999999,59.130967741935486,59.351612903225806,61.553928571428571,62.142258064516128,62.630000000000003,62.302258064516131],"type":"scatter","mode":"lines","name":"Actual","line":{"color":"#1F5A94"},"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01"],"y":[63.158974079320011,66.036136185021434,67.1693124916183,69.196828152427727,71.711366927227544,74.957304954117774,77.361540991050276,79.195161445657931,82.508588446749627,83.157678711529456,84.128805950573991,84.947838417156689,86.236230924432746,89.130140184633746,91.129760989106387,93.560116155946105,95.809507032930185,99.787510603334994,102.86023451902116,104.33736191237804,108.24500527286681,109.5774071129715,110.10278445162881,111.49581846713582,113.26698221130233,116.17359075375076,118.66238524769474,121.38874403811204,123.53370931692484,127.89642761441441,131.34525414729993,132.66867807487807,136.91892738445495,138.62571156612904,138.92584935588354,140.66046047749003],"type":"scatter","mode":"lines","name":"Forecast","line":{"color":"#B2182B"},"marker":{"color":"rgba(214,39,40,1)","line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-5c56d2de94b1bb531be7">{"x":{"visdat":{"c18d4cdd59ae":["function () ","plotlyVisDat"],"c18d582ad5ee":["function () ","data"],"c18d6443297a":["function () ","data"],"c18d75583c02":["function () ","data"],"c18d73cbe37d":["function () ","data"]},"cur_data":"c18d73cbe37d","attrs":{"c18d582ad5ee":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"ymin":{},"ymax":{},"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"95% PI","fillcolor":"rgba(66,146,198,0.2)","line":{"color":"transparent"},"inherit":true},"c18d6443297a":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"ymin":{},"ymax":{},"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"80% PI","fillcolor":"rgba(66,146,198,0.35)","line":{"color":"transparent"},"inherit":true},"c18d75583c02":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"type":"scatter","mode":"lines","name":"Actual","line":{"color":"#1F5A94"},"inherit":true},"c18d73cbe37d":{"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"x":{},"y":{},"type":"scatter","mode":"lines","name":"Forecast","line":{"color":"#B2182B"},"inherit":true}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Forecast of Data Analysis Job Postings for the Next 36 Months","xaxis":{"domain":[0,1],"automargin":true,"title":"Year"},"yaxis":{"domain":[0,1],"automargin":true,"title":"Data Analysis Job Postings Index"},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"fillcolor":"rgba(66,146,198,0.2)","x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01","2029-05-01","2029-05-01","2029-04-01","2029-03-01","2029-02-01","2029-01-01","2028-12-01","2028-11-01","2028-10-01","2028-09-01","2028-08-01","2028-07-01","2028-06-01","2028-05-01","2028-04-01","2028-03-01","2028-02-01","2028-01-01","2027-12-01","2027-11-01","2027-10-01","2027-09-01","2027-08-01","2027-07-01","2027-06-01","2027-05-01","2027-04-01","2027-03-01","2027-02-01","2027-01-01","2026-12-01","2026-11-01","2026-10-01","2026-09-01","2026-08-01","2026-07-01","2026-06-01"],"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"95% PI","line":{"color":"transparent"},"y":[53.539114450140829,45.923420271537807,40.536430218232496,37.463086784088205,35.686379747257831,35.186281386911475,34.246030166249426,33.048124890453266,33.57231017123668,31.649499366863374,30.223688550562983,28.797438489622962,27.339800448544921,27.101314672592011,26.184783140252449,25.886178134418714,25.570952229594525,27.130307815230964,27.915300324972534,27.223088192337642,29.066337211310895,28.441362323002295,27.096194510523532,26.699047194797188,26.28491785814856,26.680709306700237,26.780446960829593,27.229323892812232,27.199592437659419,29.482746528063032,30.940426696500651,30.355189161299847,32.774584564069585,32.73263398681145,31.34877813439158,31.460485796012108,31.460485796012108,249.86043515896796,246.50292057737551,244.51878914544665,241.06327020484031,234.9821669884563,231.7500815980992,226.3101087007658,219.86782619619026,215.54816418341184,210.54432353455991,205.66647220080128,200.24904656445611,196.29258973947447,193.10937439273408,190.7134519029407,187.42367333442272,181.45163563241846,177.8051687130698,172.44471339143902,166.04806183626584,161.2340541774735,156.07473883796033,151.15896569667547,145.13266140032056,141.0982383446904,138.03392335058498,134.66585805619553,131.44486672226259,125.3421980008626,120.47705181585113,114.72832852132407,107.73635410719726,100.93056952076725,93.802194765004103,86.14885209850506,72.778833708499192],"marker":{"color":"rgba(31,119,180,1)","line":{"color":"rgba(31,119,180,1)"}},"error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"xaxis":"x","yaxis":"y","frame":null},{"fillcolor":"rgba(66,146,198,0.35)","x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01","2029-05-01","2029-05-01","2029-04-01","2029-03-01","2029-02-01","2029-01-01","2028-12-01","2028-11-01","2028-10-01","2028-09-01","2028-08-01","2028-07-01","2028-06-01","2028-05-01","2028-04-01","2028-03-01","2028-02-01","2028-01-01","2027-12-01","2027-11-01","2027-10-01","2027-09-01","2027-08-01","2027-07-01","2027-06-01","2027-05-01","2027-04-01","2027-03-01","2027-02-01","2027-01-01","2026-12-01","2026-11-01","2026-10-01","2026-09-01","2026-08-01","2026-07-01","2026-06-01"],"type":"scatter","mode":"lines","hoveron":"points","fill":"toself","name":"80% PI","line":{"color":"transparent"},"y":[56.868885962733017,52.885138120979207,49.755006799449028,48.447249970394616,48.155893927019015,48.952430416678098,49.169823779600911,49.021236103634436,50.510875973156864,49.478290519608372,48.882144205888324,48.23306533933755,47.725924981706228,48.571671217406944,48.664522498517535,49.310506519160278,49.882984617300806,52.279519275097719,53.856376027938097,53.915048547806599,56.472857002583318,56.525398992994255,55.827692598598759,56.050189958459413,56.392467360334471,57.657340849046882,58.584015040072146,59.821208486534772,60.544216001846941,63.547180351680709,65.694066256720731,65.769483534680248,68.822601820901738,69.385949803895997,68.584983335858652,69.258434922760316,69.258434922760316,212.06248603221974,209.26671537590843,207.8654733283621,205.01525294800814,199.56787261507588,196.99644203787912,192.2456748771481,186.52320263200275,182.9562795896893,178.74075545531736,174.68984065845464,170.14149706227019,166.94144697581223,164.37787630465886,162.62941523294876,160.0171535431503,154.75967527694948,151.86409301010423,147.29550193157226,141.73602944855958,137.80972579273194,133.59499947969525,129.68860915186053,124.74653686715926,121.66261149497583,119.37546769525966,116.83706690345053,114.5063009203424,109.36908678768143,105.55325820249965,100.96217949155745,95.266839927436081,89.946406334460846,84.583618183787564,79.187134249063661,69.449062195907004],"marker":{"color":"rgba(255,127,14,1)","line":{"color":"rgba(255,127,14,1)"}},"error_y":{"color":"rgba(255,127,14,1)"},"error_x":{"color":"rgba(255,127,14,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2020-02-01","2020-03-01","2020-04-01","2020-05-01","2020-06-01","2020-07-01","2020-08-01","2020-09-01","2020-10-01","2020-11-01","2020-12-01","2021-01-01","2021-02-01","2021-03-01","2021-04-01","2021-05-01","2021-06-01","2021-07-01","2021-08-01","2021-09-01","2021-10-01","2021-11-01","2021-12-01","2022-01-01","2022-02-01","2022-03-01","2022-04-01","2022-05-01","2022-06-01","2022-07-01","2022-08-01","2022-09-01","2022-10-01","2022-11-01","2022-12-01","2023-01-01","2023-02-01","2023-03-01","2023-04-01","2023-05-01","2023-06-01","2023-07-01","2023-08-01","2023-09-01","2023-10-01","2023-11-01","2023-12-01","2024-01-01","2024-02-01","2024-03-01","2024-04-01","2024-05-01","2024-06-01","2024-07-01","2024-08-01","2024-09-01","2024-10-01","2024-11-01","2024-12-01","2025-01-01","2025-02-01","2025-03-01","2025-04-01","2025-05-01","2025-06-01","2025-07-01","2025-08-01","2025-09-01","2025-10-01","2025-11-01","2025-12-01","2026-01-01","2026-02-01","2026-03-01","2026-04-01","2026-05-01"],"y":[99.841724137931038,96.433548387096778,69.63333333333334,57.721935483870965,56.884333333333331,60.368709677419353,61.672903225806451,65.331000000000003,70.002580645161288,76.868333333333339,82.795161290322582,85.338709677419359,93.147499999999994,102.11548387096774,110.04066666666667,117.93451612903226,123.96466666666666,132.1409677419355,140.62064516129033,152.768,160.61290322580646,174.50966666666667,188.18516129032258,187.8590322580645,195.7042857142857,200.29516129032257,199.13666666666666,197.9041935483871,190.02966666666666,181.96129032258065,169.97322580645161,159.85533333333333,150.27935483870968,141.70433333333332,132.44967741935483,125.08290322580645,117.19714285714285,106.51129032258065,99.994,94.075483870967744,87.206000000000003,83.709999999999994,80.574838709677422,78.995333333333335,76.251935483870966,74.046000000000006,73.951290322580647,74.013548387096776,71.859999999999999,70.506774193548381,70.114333333333335,70.387419354838713,70.437333333333328,69.793870967741938,68.248387096774195,69.417333333333332,69.3683870967742,68.49133333333333,67.909677419354836,67.126451612903224,65.739642857142854,63.538387096774194,63.532333333333334,60.978709677419353,62.534666666666666,61.473225806451616,61.287741935483872,59.18266666666667,59.064193548387095,59.914999999999999,59.130967741935486,59.351612903225806,61.553928571428571,62.142258064516128,62.630000000000003,62.302258064516131],"type":"scatter","mode":"lines","name":"Actual","line":{"color":"#1F5A94"},"marker":{"color":"rgba(44,160,44,1)","line":{"color":"rgba(44,160,44,1)"}},"error_y":{"color":"rgba(44,160,44,1)"},"error_x":{"color":"rgba(44,160,44,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["2026-06-01","2026-07-01","2026-08-01","2026-09-01","2026-10-01","2026-11-01","2026-12-01","2027-01-01","2027-02-01","2027-03-01","2027-04-01","2027-05-01","2027-06-01","2027-07-01","2027-08-01","2027-09-01","2027-10-01","2027-11-01","2027-12-01","2028-01-01","2028-02-01","2028-03-01","2028-04-01","2028-05-01","2028-06-01","2028-07-01","2028-08-01","2028-09-01","2028-10-01","2028-11-01","2028-12-01","2029-01-01","2029-02-01","2029-03-01","2029-04-01","2029-05-01"],"y":[63.158974079320011,66.036136185021434,67.1693124916183,69.196828152427727,71.711366927227544,74.957304954117774,77.361540991050276,79.195161445657931,82.508588446749627,83.157678711529456,84.128805950573991,84.947838417156689,86.236230924432746,89.130140184633746,91.129760989106387,93.560116155946105,95.809507032930185,99.787510603334994,102.86023451902116,104.33736191237804,108.24500527286681,109.5774071129715,110.10278445162881,111.49581846713582,113.26698221130233,116.17359075375076,118.66238524769474,121.38874403811204,123.53370931692484,127.89642761441441,131.34525414729993,132.66867807487807,136.91892738445495,138.62571156612904,138.92584935588354,140.66046047749003],"type":"scatter","mode":"lines","name":"Forecast","line":{"color":"#B2182B"},"marker":{"color":"rgba(214,39,40,1)","line":{"color":"rgba(214,39,40,1)"}},"error_y":{"color":"rgba(214,39,40,1)"},"error_x":{"color":"rgba(214,39,40,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-final-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 26. <strong>36-month forecast of DA job postings.</strong> The red line is the forecast from the final ARIMAX model, with 80% and 95% prediction bands. The future values of the predictors were themselves forecast.
@@ -10830,8 +10818,8 @@ Figure 26. <strong>36-month forecast of DA job postings.</strong> The red line 
 <li><strong>CAPEX and PPI add little at the daily horizon.</strong> The simple univariate ARIMA baseline has the lowest test-period error for data analytics and software job openings, and the Diebold–Mariano tests show the CAPEX + PPI model is significantly worse there. For overall job openings, CAPEX + PPI is only about 1% more accurate than the baseline, which is not a statistically significant difference.</li>
 <li><strong>NVIDIA revenue gives a mixed picture at the daily horizon.</strong> For data analytics, the NVIDIA ARIMAX model has the lowest test-period error (about 3.8% below the ARIMA baseline, with a significant Diebold–Mariano test). For software it is about 3% worse than the baseline, and for overall openings it is essentially tied. NVIDIA revenue is constant for 35 of the 36 test days, so these differences mostly reflect the different error model that <code>auto.arima</code> selects, not new information from revenue, and should not be read as evidence that revenue predicts daily postings. The CCF on levels is significantly negative (shared trends), while no first-difference CCF value for NVIDIA is outside the 95% limits.</li>
 <li><strong>Prophet is the weakest baseline.</strong> It is significantly less accurate than univariate ARIMA for all three job-opening series.</li>
-<li><strong>Lead–lag structure.</strong> CCFs on raw levels are dominated by shared trends; after first differencing, the remaining significant lags (see <a href="#tbl-ccf-peaks" class="quarto-xref">Table 7</a>) indicate which signals lead changes in job openings.</li>
-<li><strong>NVIDIA revenue is not a reliable driver (monthly).</strong> Once the error structure is modeled, NVIDIA revenue has a positive but statistically insignificant coefficient for data analytics (p ≈ 0.18) and overall job openings (p ≈ 0.55), and a borderline one for software (p ≈ 0.06). Adding it does not improve AICc for DA or ALL, and improves it only slightly for SW (see <a href="#tbl-nvidia-check" class="quarto-xref">Table 18</a>). Its strong negative association in the plain regression reflects a shared time trend rather than a usable signal.</li>
+<li><strong>Lead–lag structure.</strong> CCFs on raw levels are dominated by shared trends; after first differencing, the remaining significant lags (see <a href="#tbl-ccf-peaks" class="quarto-xref">Table 6</a>) indicate which signals lead changes in job openings.</li>
+<li><strong>NVIDIA revenue is not a reliable driver (monthly).</strong> Once the error structure is modeled, NVIDIA revenue has a positive but statistically insignificant coefficient for data analytics (p ≈ 0.18) and overall job openings (p ≈ 0.55), and a borderline one for software (p ≈ 0.06). Adding it does not improve AICc for DA or ALL, and improves it only slightly for SW (see <a href="#tbl-nvidia-check" class="quarto-xref">Table 16</a>). Its strong negative association in the plain regression reflects a shared time trend rather than a usable signal.</li>
 <li><strong>Macroeconomic drivers (monthly).</strong> The Federal Funds Rate has a strong negative association with DA and SW postings (larger in magnitude for SW), consistent with tighter monetary conditions reducing hiring in technology-related roles, while its effect on overall openings is much smaller. PCE enters positively for all three series, and PPI (Information) is negatively associated with DA and SW but positively with overall openings, highlighting how technology-related roles respond differently to sector-level pricing conditions.</li>
 </ul>
 <p><strong>Limitations</strong></p>
@@ -11347,13 +11335,13 @@ Figure 26. <strong>36-month forecast of DA job postings.</strong> The red line 
 <span id="cb72-46"><a href="#cb72-46" aria-hidden="true" tabindex="-1"></a>**Data**</span>
 <span id="cb72-47"><a href="#cb72-47" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb72-48"><a href="#cb72-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Variable(s) <span class="pp">|</span> Description <span class="pp">|</span> Source <span class="pp">|</span></span>
-<span id="cb72-49"><a href="#cb72-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|------------------------|------------------------|------------------------|</span></span>
+<span id="cb72-49"><a href="#cb72-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|----|----|----|</span></span>
 <span id="cb72-50"><a href="#cb72-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> DA, SW, ALL job openings <span class="pp">|</span> Daily job-posting indices <span class="pp">|</span> Indeed Hiring Lab <span class="pp">|</span></span>
 <span id="cb72-51"><a href="#cb72-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CAPEX, PPI (Information) <span class="pp">|</span> Capital expenditure and producer price index (daily-interpolated) <span class="pp">|</span> FRED <span class="pp">|</span></span>
 <span id="cb72-52"><a href="#cb72-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FEDFUNDS, PCE, PPI (Information) <span class="pp">|</span> Monthly macroeconomic indicators <span class="pp">|</span> FRED <span class="pp">|</span></span>
 <span id="cb72-53"><a href="#cb72-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NVIDIA revenue <span class="pp">|</span> Quarterly revenue (US\$ millions), converted to US\$ billions and carried forward across each quarter&#39;s months and days (the same series used in the Ridge Regression Simulator and the Elasticity Dashboard) <span class="pp">|</span> NVIDIA quarterly results <span class="pp">|</span></span>
 <span id="cb72-54"><a href="#cb72-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-55"><a href="#cb72-55" aria-hidden="true" tabindex="-1"></a>: **Data used in this analysis.** The variables, what they measure, and where they come from. {#tbl-data}</span>
+<span id="cb72-55"><a href="#cb72-55" aria-hidden="true" tabindex="-1"></a>: **Data used in this analysis.** The variables, what they measure, and where they come from.</span>
 <span id="cb72-56"><a href="#cb72-56" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb72-57"><a href="#cb72-57" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip appearance=&quot;simple&quot; icon=&quot;false&quot;}</span>
 <span id="cb72-58"><a href="#cb72-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Plain-English summary</span></span>
@@ -12150,7 +12138,7 @@ Figure 26. <strong>36-month forecast of DA job postings.</strong> The red line 
 <span id="cb72-883"><a href="#cb72-883" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Regression + ARIMA errors <span class="pp">|</span> CAPEX + PPI <span class="pp">|</span> External signal <span class="pp">|</span></span>
 <span id="cb72-884"><a href="#cb72-884" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Regression + ARIMA errors <span class="pp">|</span> NVIDIA revenue <span class="pp">|</span> External signal <span class="pp">|</span></span>
 <span id="cb72-885"><a href="#cb72-885" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb72-886"><a href="#cb72-886" aria-hidden="true" tabindex="-1"></a>: **Forecasting models compared.** Two baselines that use only a job series&#39; own history, and ARIMAX models that add one group of outside predictors. {#tbl-design}</span>
+<span id="cb72-886"><a href="#cb72-886" aria-hidden="true" tabindex="-1"></a>: **Forecasting models compared.** Two baselines that use only a job series&#39; own history, and ARIMAX models that add one group of outside predictors.</span>
 <span id="cb72-887"><a href="#cb72-887" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb72-888"><a href="#cb72-888" aria-hidden="true" tabindex="-1"></a>Daily series are modelled with weekly seasonality (<span class="in">`frequency = 7`</span>). The regression-with-ARIMA-error models use the **observed** predictor values in the test period (ex-post forecasts), so they measure how much the predictors explain out of sample rather than a fully operational forecast.</span>
 <span id="cb72-889"><a href="#cb72-889" aria-hidden="true" tabindex="-1"></a></span>

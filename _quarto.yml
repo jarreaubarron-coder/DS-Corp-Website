@@ -18,14 +18,14 @@ website:
             text: Data Visualization 2 - Ridge Regression Forecast Simulator
           - href: skills_demand_dashboard.html
             text: Data Visualization 3 - Job Skills Demand Dashboard
-          - href: AI_Job_Openings_Time_Series_runs_faster.qmd
-            text: Stats for Nerds
           - href: DL.qmd
             text: Deep Learning Analysis
           - href: MC.qmd
             text: Model Comparison
           - href: Con.qmd
             text: Conclusions
+          - href: AI_Job_Openings_Time_Series_runs_faster.qmd
+            text: Stats for Nerds
 
 format:
   html:
